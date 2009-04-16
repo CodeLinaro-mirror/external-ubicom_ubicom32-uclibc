@@ -523,3 +523,32 @@ test check: test_compile
 
 test_compile: $(LOCAL_INSTALL_PATH)
 	$(Q)$(MAKE) -C test compile
+
+#
+# Target for uClinux distro
+#
+UCLIBC_VERSION := $(MAJOR_VERSION).$(MINOR_VERSION).$(SUBLEVEL)
+.PHONY: romfs
+romfs:
+	[ -e $(ROMFSDIR)/lib ] || mkdir $(ROMFSDIR)/lib
+	if [ "$(SHARED_TARGET)" ]; then \
+	      $(ROMFSINST) $(SHARED_TARGET) /lib/lib$(LIBID).so; \
+	fi
+ifeq ($(strip $(HAVE_SHARED)),y)
+	set -e; for i in lib/lib*-$(UCLIBC_VERSION).so lib/*.so.*; do \
+		if [ -L $$i ]; then \
+			$(ROMFSINST) -s `readlink $$i` /$$i; \
+		else \
+			$(ROMFSINST) -p 755 $$i /lib; \
+		fi; \
+	done
+	set -e; if [ -x lib/ld-uClibc-$(UCLIBC_VERSION).so ] ; then \
+		$(ROMFSINST) -p 755 lib/ld-uClibc-$(UCLIBC_VERSION).so /lib; \
+		$(ROMFSINST) -s \
+		/lib/ld-uClibc-$(UCLIBC_VERSION).so \
+		/lib/ld-linux.so.2; \
+		$(ROMFSINST) -s \
+		/lib/ld-uClibc-$(UCLIBC_VERSION).so \
+		/lib/ld.so.1; \
+	fi
+endif
