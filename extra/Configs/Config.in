@@ -73,6 +73,9 @@ config TARGET_sh64
 config TARGET_sparc
 	bool "sparc"
 
+config TARGET_ubicom32
+	bool "ubicom32"
+
 config TARGET_v850
 	bool "v850 (BROKEN)"
 
@@ -172,6 +175,10 @@ endif
 
 if TARGET_sparc
 source "extra/Configs/Config.sparc"
+endif
+
+if TARGET_ubicom32
+source "extra/Configs/Config.ubicom32"
 endif
 
 if TARGET_v850

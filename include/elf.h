@@ -330,6 +330,8 @@ typedef struct
 
 #define EM_XSTORMY16		0xad45
 
+#define EM_UBICOM32 	        0xde3d	/* Ubicom32; no ABI */
+
 /* FRV magic number - no EABI available??.  */
 #define EM_CYGNUS_FRV	0x5441
 
@@ -3034,6 +3036,29 @@ typedef Elf32_Addr Elf32_Conflict;
 #define R_XTENSA_SLOT14_ALT	49
 /* Keep this the last entry.  */
 #define R_XTENSA_NUM		50
+
+/*
+ * Ubicom32 ELF relocation types
+ */
+#define R_UBICOM32_NONE 		0
+#define R_UBICOM32_16 			1
+#define R_UBICOM32_32 			2
+#define R_UBICOM32_LO16 		3
+#define R_UBICOM32_HI16 		4
+#define R_UBICOM32_21_PCREL 		5
+#define R_UBICOM32_24_PCREL 		6
+#define R_UBICOM32_HI24 		7
+#define R_UBICOM32_LO7_S 		8
+#define R_UBICOM32_LO7_2_S 		9
+#define R_UBICOM32_LO7_4_S 		10
+#define R_UBICOM32_LO7_D 		11
+#define R_UBICOM32_LO7_2_D 		12
+#define R_UBICOM32_LO7_4_D 		13
+#define R_UBICOM32_32_HARVARD 		14
+#define R_UBICOM32_LO7_CALLI 		15
+#define R_UBICOM32_LO16_CALLI 		16
+#define R_UBICOM32_GNU_VTINHERIT 	200
+#define R_UBICOM32_GNU_VTENTRY 		201
 
 __END_DECLS
 
