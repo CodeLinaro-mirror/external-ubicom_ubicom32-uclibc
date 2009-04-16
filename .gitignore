@@ -1,0 +1,24 @@
+# ignore files
+*.o
+*.dep
+.*
+!.gitignore
+
+# generated include files/directorys
+include/bits
+include/config
+include/dl-osinfo.h
+include/fpu_control.h
+include/hp-timing.h
+include/pthread.h
+include/semaphore.h
+include/sys/acct.h
+include/sys/epoll.h
+include/sys/inotify.h
+include/sys/prctl.h
+include/sys/procfs.h
+include/sys/ptrace.h
+include/sys/ucontext.h
+include/sys/user.h
+include/thread_db.h
+/lib
