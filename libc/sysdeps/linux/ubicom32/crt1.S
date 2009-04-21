@@ -63,11 +63,16 @@
 */
 
 	.text
-	.globl start
-	.type start,@function
-	.weak   init
-	.weak   fini
 	.type   main,@function
+	.type	_init,%function
+	.type	_fini,%function
+#ifndef __UCLIBC_CTOR_DTOR__
+	.weak	_init
+	.weak	_fini
+#endif
+
+	.globl	start
+	.type	start,@function
 start:
 	/*
 	 * Grab the environment stuff from stack and set up d1, d2 with it.
@@ -81,24 +86,22 @@ start:
 	moveai	a3, #%hi(main)
 	lea.1	a3, %lo(main)(a3)
 	move.4	d0, a3
-	
+
 	/*
-	 * Load pointer to init into d0
-	moveai	a3, #%hi(init)
-	lea.1	a3, %lo(init)(a3)
+	 * Load pointer to _init into d3
+	 */
+	moveai	a3, #%hi(_init)
+	lea.1	a3, %lo(_init)(a3)
 	move.4	d3, a3
-	 */
 
 	/*
-	 * Load pointer to fini into d0
-	moveai	a3, #%hi(fini)
-	lea.1	a3, %lo(fini)(a3)
-	move.4	d4, a3
+	 * Load pointer to _fini into d4
 	 */
+	moveai	a3, #%hi(_fini)
+	lea.1	a3, %lo(_fini)(a3)
+	move.4	d4, a3
 
-	movei	d3, #0
-	movei	d4, #0
-	movei	d5, #0
+	movei	d5, #0		; rtld_fini (not used)
 	move.4	d6, sp		; Stack End.
 
 	/* Call the user's main function, and exit with its value.  But
@@ -106,7 +109,7 @@ start:
 	moveai	a5, #%hi(__uClibc_main)
 	calli	a5, %lo(__uClibc_main)(a5)
 
-	bkpt #-1			/* Crash if somehow `exit' does return.  */
+	bkpt #-1		; Crash if somehow `exit' does return.
 
 	.globl ___h_errno_location
 	.type ___h_errno_location,@function
@@ -114,7 +117,7 @@ ___h_errno_location:
 	moveai	a3, #%hi(h_errno)
 	lea.1	d0, %lo (h_errno)(a3)
 	calli	a5, 0(a5)
-	
+
 /* Define a symbol for the first piece of initialized data.  */
 	.data
 	.globl ___data_start
@@ -123,15 +126,3 @@ ___data_start:
 	.long 0
 	.weak data_start
 	data_start = __data_start
-/*	.section .data */
-	.global	___ctors
-	.global ___dtors
-	.global ___ctor_dtor_support
-	.align	2
-___ctor_dtor_support:
-	.long 0	 	/* Must be -1 when we do support ctor/dtor */
-___ctors:
-	.long ___ctor_dtor_support
-___dtors:
-	.long ___ctor_dtor_support
-	.long 0
