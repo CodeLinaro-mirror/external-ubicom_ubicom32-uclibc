@@ -34,6 +34,7 @@ long syscall(long sysnum, long a, long b, long c, long d, long e, long f)
 		"move.4	d2, %4\n\t"
 		"move.4	d3, %5\n\t"
 		"move.4	d4, %6\n\t"
+		"move.4	d5, %7\n\t"
 		"move.4	-4(sp)++, a5\n\t"
 		"moveai a5, #%%hi(0x40400000)\n\t"
 		"calli a5, 16(a5)\n\t"
