@@ -24,31 +24,9 @@
 #include <sys/types.h>
 #include <sys/syscall.h>
 
+extern long syscall(long sysnum, long a, long b, long c, long d, long e, long f);
 long syscall(long sysnum, long a, long b, long c, long d, long e, long f)
 {
-	long __res;
-	__asm__ __volatile__ (
-		"move.4	d8, %1\n\t"
-		"move.4	d0, %2\n\t"
-		"move.4	d1, %3\n\t"
-		"move.4	d2, %4\n\t"
-		"move.4	d3, %5\n\t"
-		"move.4	d4, %6\n\t"
-		"move.4	d5, %7\n\t"
-		"move.4	-4(sp)++, a5\n\t"
-		"moveai a5, #%%hi(0x40400000)\n\t"
-		"calli a5, 16(a5)\n\t"
-		"move.4	a5, (sp)4++\n\t"
-		"move.4	%0, d0"
-		: "=r" (__res)
-		: "r" (sysnum),
-		  "r" ((long)a),
-		  "r" ((long)b),
-		  "r" ((long)c),
-		  "r" ((long)d),
-		  "r" ((long)e),
-		  "r" ((long)f)
-		: "memory", "cc", "d8", "d0", "d1", "d2",
-		  "d3", "d4", "d5", "a3", "a4");
-	__syscall_return(long, __res);
+	int __NR_syscall_number = sysnum;
+	return (long) INLINE_SYSCALL(syscall_number, 6, a, b, c, d, e, f);
 }
