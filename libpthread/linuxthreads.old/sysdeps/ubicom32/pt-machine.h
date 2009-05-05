@@ -60,7 +60,7 @@ testandset (int *spinlock)
 		" 1:				\n\t"
 		: "=r"(ret), "+U4"(*spinlock)
 		:
-		: "memory"
+		: "memory", "cc"
 		);
 	return ret;
 }
