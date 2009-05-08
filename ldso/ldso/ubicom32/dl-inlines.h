@@ -18,8 +18,8 @@ License along with uClibc; see the file COPYING.LIB.  If not, write to
 the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139,
 USA.  */
 
-#include <bfin_sram.h>
-
+//#include <bfin_sram.h>
+#define SRAM_TEST(x) 0
 #ifndef _dl_assert
 # define _dl_assert(expr)
 #endif
@@ -40,7 +40,7 @@ __dl_init_loadaddr_map (struct elf32_fdpic_loadaddr *loadaddr, Elf32_Addr dl_boo
       SEND_EARLY_STDERR ("Invalid segment count in loadmap\n");
       _dl_exit(-1);
     }
-  loadaddr->got_value = dl_boot_got_pointer;
+  loadaddr->got_value = (void*)dl_boot_got_pointer;
   loadaddr->map = map;
 }
 
@@ -464,16 +464,17 @@ __dl_loadaddr_unmap (struct elf32_fdpic_loadaddr loadaddr,
       ssize_t offs;
       segdata = loadaddr.map->segs + i;
 
+#if 0 /* SRAM */
       /* FIXME:
-        A more cleaner way is to add type for struct elf32_fdpic_loadseg,
-        and release the memory according to the type.
-        Currently, we hardcode the memory address of L1 SRAM.  */
+	A more cleaner way is to add type for struct elf32_fdpic_loadseg,
+	and release the memory according to the type.
+	Currently, we hardcode the memory address of L1 SRAM.  */
       if ((segdata->addr & 0xff800000) == 0xff800000)
        {
-         _dl_sram_free ((void *)segdata->addr);
-         continue;
+	 _dl_sram_free ((void *)segdata->addr);
+	 continue;
        }
-
+#endif
       offs = (segdata->p_vaddr & ADDR_ALIGN);
       _dl_munmap ((void*)segdata->addr - offs,
 		  segdata->p_memsz + offs);
@@ -487,6 +488,9 @@ __dl_loadaddr_unmap (struct elf32_fdpic_loadaddr loadaddr,
     htab_delete (funcdesc_ht);
 }
 
+#if 0 /* XXX TODO will look at enabling this if we decide to add support for OCM
+       * code/data */
+// OLD BLACKFIN CODE
 static __always_inline int
 __dl_is_special_segment (Elf32_Ehdr *epnt,
 			 Elf32_Phdr *ppnt)
@@ -523,6 +527,7 @@ __dl_map_segment (Elf32_Ehdr *epnt,
 {
   char *status, *tryaddr, *l1addr;
   size_t size;
+
 
   if (((epnt->e_flags & EF_BFIN_CODE_IN_L1) || ppnt->p_vaddr == 0xffa00000)
       && !(ppnt->p_flags & PF_W)
@@ -561,14 +566,14 @@ __dl_map_segment (Elf32_Ehdr *epnt,
       _dl_dprintf(2, "%s:%i: L1 allocation failed\n", _dl_progname, __LINE__);
     } else {
       if (_DL_PREAD (infile, l1addr, ppnt->p_filesz, ppnt->p_offset) != ppnt->p_filesz) {
-        _dl_sram_free (l1addr);
-        return NULL;
+	_dl_sram_free (l1addr);
+	return NULL;
       }
       if (ppnt->p_filesz < ppnt->p_memsz)
        _dl_memset (l1addr + ppnt->p_filesz, 0, ppnt->p_memsz - ppnt->p_filesz);
     }
     return l1addr;
   }
-
   return 0;
 }
+#endif

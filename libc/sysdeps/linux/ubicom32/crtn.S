@@ -35,7 +35,9 @@ Boston, MA 02111-1307, USA.  */
 	.ident  "GNU C crtn.o"
 
 	.section .init
+	move.4	a0, 4(sp)++
 	ret	(sp)4++
 
 	.section .fini
+	move.4	a0, 4(sp)++
 	ret	(sp)4++

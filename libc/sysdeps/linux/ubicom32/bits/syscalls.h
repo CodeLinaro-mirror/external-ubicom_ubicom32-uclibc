@@ -35,7 +35,7 @@
 			   errno might expand to a function call and clobber it.  */ \
 			int __err = -(res);				\
 			__set_errno(__err);				\
-			return -1;					\
+			return (type) -1;				\
 		}							\
 	} while (0)
 

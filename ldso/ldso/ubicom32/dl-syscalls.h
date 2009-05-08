@@ -28,7 +28,7 @@ extern int _dl_errno;
 
 /* The code below is extracted from libc/sysdeps/linux/frv/_mmap.c */
 
-#if DYNAMIC_LOADER_IN_SIMULATOR
+#if defined(DYNAMIC_LOADER_IN_SIMULATOR) && DYNAMIC_LOADER_IN_SIMULATOR
 #define __NR___syscall_mmap2	    __NR_mmap2
 static __inline__ _syscall6(__ptr_t, __syscall_mmap2, __ptr_t, addr,
 	size_t, len, int, prot, int, flags, int, fd, off_t, offset);

@@ -62,6 +62,7 @@
 		8(%sp)			envp
 */
 
+
 	.text
 	.type   main,@function
 	.type	_init,%function
@@ -70,10 +71,64 @@
 	.weak	_init
 	.weak	_fini
 #endif
-
 	.globl	start
+	.global __uClibc_main;
+	.type	__uClibc_main,@function;
 	.type	start,@function
 start:
+
+#if defined(__UBICOM32_FDPIC__) && !defined(L_Scrt1)
+	/* P0 contains a pointer to the program's load map.  */
+	call	a3, .Lcall;
+.Lcall:
+	move.4	d4,a5
+	moveai	a3, #%hi(.Lcall)
+	lea.1	d0, %lo(.Lcall)(a3)
+	sub.4	d0, d4, d0
+	moveai	a3, #%hi(__ROFIXUP_LIST__)
+	lea.1	d1, %lo(__ROFIXUP_LIST__)(a3)
+	moveai	a3, #%hi(__ROFIXUP_END__)
+	lea.1	d2, %lo(__ROFIXUP_END__)(a3)
+	add.4	d1, d1, d0
+	add.4	d2, d2, d0
+	move.4	d0, d8 ; load exec_map_addr
+	call	a5, ___self_reloc	; returns GOT in d0
+	move.4	a0, d0	; set GOT
+
+#if 0
+	R4 = RETS
+	SP += -12;
+	R0.L = .Lcall;
+	R0.H = .Lcall;
+	R1.L = __ROFIXUP_LIST__;
+	R1.H = __ROFIXUP_LIST__;
+	R2.L = __ROFIXUP_END__;
+	R2.H = __ROFIXUP_END__;
+	R1 = R1 - R0;
+	R1 = R1 + R4;
+	R2 = R2 - R0;
+	R2 = R2 + R4;
+	R0 = P0;
+	CALL	___self_reloc;
+	SP += 12;
+	P3 = R0;
+#endif
+#endif
+
+/*
+	all this is setup to make the following call.
+
+	void __uClibc_main(
+		d0 - int (*main)(int, char **, char **),
+		d1 - int argc, (d1)
+		d2 - char **argv,
+		d3 - void (*app_init)(void),
+		d4 - void (*app_fini)(void),
+		d5 - void (*rtld_fini)(void),
+		d6 - void *stack_end
+	);
+ */
+
 	/*
 	 * Grab the environment stuff from stack and set up d1, d2 with it.
 	 */
@@ -83,34 +138,57 @@ start:
 	/*
 	 * Load pointer to main into d0
 	 */
+#ifdef __BFIN_FDPIC__
+	moveai	a3, #%funcdesc_got_hi(main)
+	lea.1	d0, %funcdesc_got_lo(main)(a3)
+#else
 	moveai	a3, #%hi(main)
-	lea.1	a3, %lo(main)(a3)
-	move.4	d0, a3
+	lea.1	d0, %lo(main)(a3)
+#endif
 
+#if defined __UCLIBC_CTOR_DTOR__
 	/*
 	 * Load pointer to _init into d3
 	 */
+#ifdef __UBICOM32_FDPIC__
+	moveai	a3, #%funcdesc_got_hi(_init)
+	lea.1	d3, %funcdesc_got_lo(_init)(a3)
+#else
 	moveai	a3, #%hi(_init)
-	lea.1	a3, %lo(_init)(a3)
-	move.4	d3, a3
+	lea.1	d3, %lo(_init)(a3)
+#endif
 
 	/*
 	 * Load pointer to _fini into d4
 	 */
+#ifdef __UBICOM32_FDPIC__
+	moveai	a3, #%funcdesc_got_hi(_fini)
+	lea.1	a4, %funcdesc_got_lo(_fini)(a3)
+#else
 	moveai	a3, #%hi(_fini)
-	lea.1	a3, %lo(_fini)(a3)
-	move.4	d4, a3
+	lea.1	a4, %lo(_fini)(a3)
+#endif
 
+#else	/* !__UCLIBC_CTOR_DTOR__ */
+	move.4	d3, #0		; _init
+	move.4	d4, #0		; _fini
+#endif
+
+#ifdef __UBICOM32_FDPIC__
+	move.4	d5, d11		; ldso _fini funcdesc (see dl-startup.h)
+#else
 	movei	d5, #0		; rtld_fini (not used)
-	move.4	d6, sp		; Stack End.
+#endif
+
+	move.4	d6, sp		; Stack End. (blackfin uses d10, ldso only)
 
 	/* Call the user's main function, and exit with its value.  But
 	   let the libc call main.  */
-	moveai	a5, #%hi(__uClibc_main)
-	calli	a5, %lo(__uClibc_main)(a5)
+	call	a5, __uClibc_main
 
 	bkpt #-1		; Crash if somehow `exit' does return.
 
+#if 0
 	.globl ___h_errno_location
 	.type ___h_errno_location,@function
 ___h_errno_location:
@@ -126,3 +204,4 @@ ___data_start:
 	.long 0
 	.weak data_start
 	data_start = __data_start
+#endif

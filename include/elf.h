@@ -3037,9 +3037,7 @@ typedef Elf32_Addr Elf32_Conflict;
 /* Keep this the last entry.  */
 #define R_XTENSA_NUM		50
 
-/*
- * Ubicom32 ELF relocation types
- */
+/* Ubicom32 ELF relocation types */
 #define R_UBICOM32_NONE 		0
 #define R_UBICOM32_16 			1
 #define R_UBICOM32_32 			2
@@ -3057,8 +3055,32 @@ typedef Elf32_Addr Elf32_Conflict;
 #define R_UBICOM32_32_HARVARD 		14
 #define R_UBICOM32_LO7_CALLI 		15
 #define R_UBICOM32_LO16_CALLI 		16
+#define R_UBICOM32_GOT_HI24		17
+#define R_UBICOM32_GOT_LO7_S		18
+#define R_UBICOM32_GOT_LO7_2_S		19
+#define R_UBICOM32_GOT_LO7_4_S		20
+#define R_UBICOM32_GOT_LO7_D		21
+#define R_UBICOM32_GOT_LO7_2_D		22
+#define R_UBICOM32_GOT_LO7_4_D		23
+#define R_UBICOM32_FUNCDESC_GOT_HI24	24
+#define R_UBICOM32_FUNCDESC_GOT_LO7_S	25
+#define R_UBICOM32_FUNCDESC_GOT_LO7_2_S	26
+#define R_UBICOM32_FUNCDESC_GOT_LO7_4_S	27
+#define R_UBICOM32_FUNCDESC_GOT_LO7_D	28
+#define R_UBICOM32_FUNCDESC_GOT_LO7_2_D	29
+#define R_UBICOM32_FUNCDESC_GOT_LO7_4_D	30
+#define R_UBICOM32_GOT_LO7_CALLI	31
+#define R_UBICOM32_FUNCDESC_GOT_LO7_CALLI 32
+#define R_UBICOM32_FUNCDESC_VALUE 	33
+#define R_UBICOM32_FUNCDESC 		34
 #define R_UBICOM32_GNU_VTINHERIT 	200
 #define R_UBICOM32_GNU_VTENTRY 		201
+
+/* Ubicom32 Flags. */
+#define EF_UBICOM32_V3         	0x00000001      /* -fmarch=ubicom32v3 */
+#define EF_UBICOM32_V4         	0x00000002      /* -fmarch=ubicom32v4 */
+#define EF_UBICOM32_PIC		0x80000000      /* -fpic */
+#define EF_UBICOM32_FDPIC      	0x40000000      /* -mfdpic */
 
 __END_DECLS
 

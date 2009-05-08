@@ -1,5 +1,7 @@
-     /* Copyright (C) 2003 Red Hat, Inc.
-	Contributed by Alexandre Oliva <aoliva@redhat.com>
+/*
+  Copyright (C) 2009 Ubicom, Inc.
+  Copyright (C) 2003 Red Hat, Inc.
+  Contributed by Alexandre Oliva <aoliva@redhat.com>
 
 This file is part of uClibc.
 
@@ -39,51 +41,137 @@ USA.  */
    __self_reloc returns the relocated pointer to us, so that we can
    use this value to initialize the PIC register.  */
 
+
+/*
+ *  _dl_boot is the entry point for ldso.
+ *
+ * The kernel leaves the main apps args on the stack (positive offsets), and
+ * communicates the load maps as follows
+ *
+ * - d8 is set to the exec_map_addr (struct elf32_fdpic_loadmap *), which is the
+ *   current state of the mapped application.
+ *
+ * - d9 is set to interp_map_addr (struct elf32_fdpic_loadmap *), which is use
+ *    by ldso to relocate itself.
+ *
+ * - d10 is dynamic_addr which as far as I can tell is the stack pointer.
+ *
+ * - d11 is set to zero and will later be initialised to ldso _dl_fini funcdesc
+ */
+
 __asm__(
-    "	.text\n"			\
-    "	.global	__dl_boot\n"		\
-    "	.type	__dl_boot,@function\n"	\
-    "__dl_boot:\n"			\
-    "	call	.Lcall\n"		\
-    ".Lcall:\n"				\
-    "	R4 = RETS;\n"			\
-    "	SP += -32;\n"			\
-    "	R5 = P0;\n"			\
-    "	R6 = P1;\n"			\
-    "	R7 = P2;\n"			\
-    "	R0.L = .Lcall;\n"		\
-    "	R0.H = .Lcall;\n"		\
-    "	R1.L = __ROFIXUP_LIST__;\n"	\
-    "	R1.H = __ROFIXUP_LIST__;\n"	\
-    "	R2.L = __ROFIXUP_END__;\n"	\
-    "	R2.H = __ROFIXUP_END__;\n"	\
-    "	R1 = R1 - R0;\n"		\
-    "	R1 = R1 + R4;\n"		\
-    "	R2 = R2 - R0;\n"		\
-    "	R2 = R2 + R4;\n"		\
-    "	R0 = P1;\n"			\
-    "	CC = R0 == 0;\n"		\
-    "	IF CC R0 = P0;\n"		\
-    "	CALL	___self_reloc;\n"	\
-    "	P3 = R0;\n"			\
-    "	P5 = R0;\n"			\
-    "	R1 = R5;\n"			\
-    "	R2 = R6;\n"			\
-    "	[SP + 12] = R7;\n"		\
-    "	P0 = SP;\n"			\
-    "	P0 += 24;\n"			\
-    "	[SP + 16] = P0;\n"		\
-    "	P0 += 8;\n"			\
-    "	[SP + 20] = P0;\n"		\
-    "	CALL	__dl_start;\n"		\
-    "	/* Pass our FINI ptr() to the user in P1 */\n"	\
-    "	R7 = [P5 + __dl_fini@FUNCDESC_GOT17M4];\n" \
-    "	P4 = [SP + 24];\n"		\
-    "	P3 = [SP + 28];\n"		\
-    "	P0 = R5;\n"			\
-    "   SP += 32;\n"			\
-    "   JUMP (P4);\n"			\
-    "	.size	__dl_boot,.-__dl_boot\n"
+	"	.text							\n\t"
+	"	.global	_dl_boot					\n\t"
+	"	.type	_dl_boot,@function				\n\t"
+	"_dl_boot:\n\t"
+
+	/*
+	 * Jump to .Lcall storing the location .Lcall in a5
+	 */
+	"	call	a5, .Lcall					\n\t"
+	".Lcall:							\n\t"
+	/*
+	 * Reserve and Push inputs to stack.
+	 * 32 byte  stack layout as follows
+	 * offset	0  exec_map_addr
+	 *		4  interp_map_addr
+	 *		8  dynamic_addr
+	 *		12 not used
+	 *		16 dl_main_funcdesc structure for _dl_boot
+	 *		   (12 bytes sizeof funcdesc_value)
+	 *		28 reserved
+	 *		32  start of &original stack
+	 */
+	"	pdec	sp, 32(sp); reserve stack space			\n\t"
+	"	move.4	0(sp), d8 ; exec_map_addr			\n\t"
+	"	move.4	4(sp), d9 ; interp_map_addr			\n\t"
+	"	move.4	8(sp), d10; dynamic_addr			\n\t"
+
+	/*
+	 * Load linker version of .Lcall in to d0
+	 */
+	"	moveai	a3, #%hi(.Lcall)				\n\t"
+	"	lea.1	d0, %lo(.Lcall)(a3)				\n\t"
+
+	/*
+	 * Determine the offset from loaded .Lcall and put it in d0.
+	 */
+	"	sub.4 d0, a5, d0					\n\t"
+
+	/*
+	 * Load linker version of __ROFIXUP_LIST__ and __ROFIXUP_END__ in to d1
+	 * and d2.
+	 */
+	"	moveai	a3, #%hi(__ROFIXUP_LIST__)			\n\t"
+	"	lea.1	d1, %lo(__ROFIXUP_LIST__)(a3)			\n\t"
+	"	moveai	a3, #%hi(__ROFIXUP_END__)			\n\t"
+	"	lea.1	d2, %lo(__ROFIXUP_END__)(a3)			\n\t"
+	/*
+	 * Use offset determined above to find the loaded versions.
+	 */
+	"	add.4	d1, d1, d0					\n\t"
+	"	add.4	d2, d2, d0					\n\t"
+
+	/*
+	 * Load interp_map_addr into d0, if interp_map_addr is null use
+	 * exec_map_addr.
+	 */
+	"	move.4	d0, d9 ; load interp_map_addr			\n\t"
+	"	cmpi	d0, #0						\n\t"
+	"	jmpne.f	1f						\n\t"
+	"	move.4	d0, d8 ; load exec_map_addr			\n\t"
+
+	/*
+	 * call __self_reloc(map, void ***p, void ***e)
+	 * it returns the the GOT in d0.
+	 */
+	"1:	call	a5, __self_reloc ; returns a0 in d0		\n\t"
+	"	move.4	a0, d0 ; set GOT				\n\t"
+
+	/*
+	 * now setup to call
+	 * _dl_start (Elf32_Addr dl_boot_got_pointer,		(d0)
+	 *	struct elf32_fdpic_loadmap *dl_boot_progmap,	(d1)
+	 *	struct elf32_fdpic_loadmap *dl_boot_ldsomap,	(d2)
+	 *	Elf32_Dyn *dl_boot_ldso_dyn_pointer,		(d3)
+	 *	struct funcdesc_value *dl_main_funcdesc,	(d4)
+	 *	unsigned long args				(d5)
+	 *
+	 * NOTE: for dl_main_funcdesc we reserved space on the stack for this
+	 * structure.
+	 */
+	"	move.4	d1, 0(sp)	; d1 = exec_map_addr		\n\t"
+	"	move.4	d2, 4(sp)	; d2 = interp_map_addr		\n\t"
+	"	move.4	d3, 8(sp)	; d3 = dynamic_addr		\n\t"
+	"	lea.1	d4, 16(sp)	; d4 = &dl_main_funcdesc	\n\t"
+	"	lea.1	d5, 32(sp)	; d5 = original stack ptr (args)\n\t"
+	"	call	a5, _dl_start					\n\t"
+
+	/*
+	 * Setup to call the main entry point, starting with passing our FINI
+	 * ptr() to the user in d11
+	 */
+	"	moveai	a3, #%funcdesc_got_hi(_dl_fini)			\n\t"
+	"	lea.1	d4, %funcdesc_got_lo(_dl_fini)(a3)		\n\t"
+	"	move.4	d11, (a0, d4)					\n\t"
+
+	/*
+	 * restore the load map from the kernel.
+	 */
+	"	move.4	d8, 0(sp)	; restore exec_map_addr		\n\t"
+	"	move.4	d9, 4(sp)	; restore interp_map_addr	\n\t"
+	"	move.4	d10, 8(sp)	; restore dynamic_addr		\n\t"
+
+	/*
+	 * _dl_start returned the main apps entry point in dl_main_funcdesc,
+	 * load that information now.
+	 */
+	"	move.4	a5, 16(sp) ; a5 = dl_main_funcdesc.entry_point	\n\t"
+	"	move.4	a0, 20(sp) ; a0 = dl_main_funcdesc.got_value	\n\t"
+	"	lea.1	sp, 32(sp); restore original stack ptr (args)	\n\t"
+	"	calli	a5, 0(a5)					\n\t"
+	"	bkpt	-1; should never get here			\n\t"
+	"	.size	_dl_boot, . - _dl_boot				\n\t"
 );
 
 #undef DL_START
@@ -114,10 +202,10 @@ struct elf32_fdpic_loadmap;
  */
 #define PERFORM_BOOTSTRAP_RELOC(RELP,REL,SYMBOL,LOAD,SYMTAB) \
 	switch(ELF32_R_TYPE((RELP)->r_info)){				\
-	case R_BFIN_byte4_data:							\
+	case R_UBICOM32_32:						\
 	  *(REL) += (SYMBOL);						\
 	  break;							\
-	case R_BFIN_FUNCDESC_VALUE:					\
+	case R_UBICOM32_FUNCDESC_VALUE:					\
 	  {								\
 	    struct funcdesc_value fv = {				\
 	      (void*)((SYMBOL) + *(REL)),				\

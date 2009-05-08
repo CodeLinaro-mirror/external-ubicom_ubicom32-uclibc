@@ -153,7 +153,8 @@ __start:
 	jump.l	___uClibc_main;
 #endif
 
-#else
+#else // (defined L_Scrt1 && defined __UCLIBC_FORMAT_SHARED_FLAT__)
+
 	.text
 	.global lib_main
 	.hidden lib_main

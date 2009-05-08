@@ -50,11 +50,11 @@ USA.  */
 }
 
 /* Here we define the magic numbers that this dynamic loader should accept */
-#define MAGIC1 EM_BLACKFIN
+#define MAGIC1 EM_UBICOM32
 #undef  MAGIC2
 
 /* Used for error messages */
-#define ELF_TARGET "BFIN"
+#define ELF_TARGET "UBICOM32"
 
 struct elf_resolve;
 
@@ -62,10 +62,12 @@ struct funcdesc_value
 {
   void *entry_point;
   void *got_value;
-} __attribute__((__aligned__(8)));
-
+  int  relocation;
+};
 
 extern int _dl_linux_resolve(void) __attribute__((__visibility__("hidden")));
+extern struct funcdesc_value volatile *__attribute__((__visibility__("hidden")))
+	_dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry);
 
 /* 4KiB page alignment.  Should perhaps be made dynamic using
    getpagesize(), based on AT_PAGESZ from auxvt?  */
@@ -75,22 +77,30 @@ extern int _dl_linux_resolve(void) __attribute__((__visibility__("hidden")));
 
 struct funcdesc_ht;
 
+/*
+ * This asm does a quick relcation of string S (which is stored in the text
+ * section as thats all we can use
+ */
 #undef SEND_EARLY_STDERR
-#define SEND_EARLY_STDERR(S)			\
-    do {								\
+#define SEND_EARLY_STDERR(S)						\
+do {									\
 	static const char __attribute__((section(".text"))) __s[] = (S); \
-      const char *__p, *__scratch;					\
-      __asm__ ("call 1f;\n1:\n\t"						\
-	   "%1 = RETS;\n\t"						\
-	   "%0 = [%3 + 1b@GOT17M4];\n\t"				\
-	   "%1 = %1 - %0;\n\t"						\
-	   "%1 = %1 + %2;\n\t"						\
-	   : "=&d" (__scratch), "=&d" (__p)				\
-	   : "d" (__s), "a" (dl_boot_got_pointer) : "RETS");				\
-      SEND_STDERR (__p);						\
-      {	int __t;							\
-	  for (__t = 0; __t < 0x1000000; __t++) __asm__ __volatile__ ("");	} \
-  } while (0)
+	const char *__p, *__scratch;					\
+	__asm__ (							\
+	"	call a3, 1f;				\n\t"		\
+	"1:	move.4	%1, a3;				\n\t"		\
+	"	moveai	a3, #%%got_hi(1b)		\n\t"		\
+	"	lea.1	%0, %%got_lo(1b)(a3)		\n\t"		\
+	"	move.4	%0, (%3, %0)			\n\t"		\
+	"	add.4	%1, %1, %0;			\n\t"		\
+	"	add.4	%1, %1, %2;			\n\t"		\
+	: "=&d" (__scratch), "=&d" (__p)				\
+	: "d" (__s), "a" (dl_boot_got_pointer)				\
+	: "a3", "a4", "d15");						\
+	SEND_STDERR (__p);						\
+	{	int __t;						\
+		for (__t = 0; __t < 0x1000000; __t++) __asm__ __volatile__ (""); } \
+} while (0)
 
 #define DL_LOADADDR_TYPE struct elf32_fdpic_loadaddr
 
@@ -159,7 +169,7 @@ struct funcdesc_ht;
 #define DL_CHECK_LIB_TYPE(epnt, piclib, _dl_progname, libname) \
 do \
 { \
-  if (((epnt)->e_flags & EF_BFIN_FDPIC) && ! ((epnt)->e_flags & EF_BFIN_PIC)) \
+  if (((epnt)->e_flags & EF_UBICOM32_FDPIC) && ! ((epnt)->e_flags & EF_UBICOM32_PIC)) \
     (piclib) = 2; \
   else \
     { \
@@ -190,13 +200,19 @@ while (0)
   (((TYPE_CLASS) & ELF_RTYPE_CLASS_DLSYM) \
    && ELF32_ST_TYPE((SYM)->st_info) == STT_FUNC \
    ? _dl_funcdesc_for ((void *)DL_RELOC_ADDR ((TPNT)->loadaddr, (SYM)->st_value), \
- 		       (TPNT)->loadaddr.got_value)			     \
+		       (TPNT)->loadaddr.got_value)			     \
    : DL_RELOC_ADDR ((TPNT)->loadaddr, (SYM)->st_value))
+
+#if 0 /* XXX TODO will look at enabling this if we decide to add support for OCM
+       * code/data */
 
 #define DL_IS_SPECIAL_SEGMENT(EPNT, PPNT) \
   __dl_is_special_segment(EPNT, PPNT)
 #define DL_MAP_SEGMENT(EPNT, PPNT, INFILE, FLAGS) \
   __dl_map_segment (EPNT, PPNT, INFILE, FLAGS)
+
+#endif
+
 
 #define DL_GET_READY_TO_RUN_EXTRA_PARMS \
     , struct elf32_fdpic_loadmap *dl_boot_progmap, Elf32_Addr dl_boot_got_pointer

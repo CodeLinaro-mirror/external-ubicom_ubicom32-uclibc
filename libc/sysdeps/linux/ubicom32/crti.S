@@ -39,6 +39,7 @@ Boston, MA 02111-1307, USA.  */
 	.type	_init, @function
 _init:
 	move.4 -4(sp)++, a5
+	move.4 -4(sp)++, a0
 
 ;;; TODO Add support for shared libs
 
@@ -48,4 +49,5 @@ _init:
 	.type	_fini, @function
 _fini:
 	move.4 -4(sp)++, a5
+	move.4 -4(sp)++, a0
 ;;; TODO Add support for shared libs

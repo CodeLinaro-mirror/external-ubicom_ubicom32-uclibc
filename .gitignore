@@ -1,8 +1,11 @@
 # ignore files
 *.o
+*.os
+*.oS
 *.dep
 .*
 !.gitignore
+\#*
 
 # generated include files/directorys
 include/bits

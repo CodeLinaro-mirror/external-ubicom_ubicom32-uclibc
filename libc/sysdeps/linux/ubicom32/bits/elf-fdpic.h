@@ -31,8 +31,8 @@ Cambridge, MA 02139, USA.  */
 /* These data structures are described in the FDPIC ABI extension.
    The kernel passes a process a memory map, such that for every LOAD
    segment there is an elf32_fdpic_loadseg entry.  A pointer to an
-   elf32_fdpic_loadmap is passed in GR8 at start-up, and a pointer to
-   an additional such map is passed in GR9 for the interpreter, when
+   elf32_fdpic_loadmap is passed in d8 at start-up, and a pointer to
+   an additional such map is passed in d9 for the interpreter, when
    there is one.  */
 
 #include <elf.h>

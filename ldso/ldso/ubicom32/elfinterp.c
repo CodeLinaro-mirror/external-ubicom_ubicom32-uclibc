@@ -3,7 +3,7 @@
    Contributed by Alexandre Oliva <aoliva@redhat.com>
    Lots of code copied from ../i386/elfinterp.c, so:
    Copyright (c) 1994-2000 Eric Youngdale, Peter MacDonald,
-  				David Engel, Hongjiu Lu and Mitch D'Souza
+				David Engel, Hongjiu Lu and Mitch D'Souza
    Copyright (C) 2001-2002, Erik Andersen
    All rights reserved.
 
@@ -62,7 +62,7 @@ _dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry)
 	strtab = (char *) tpnt->dynamic_info[DT_STRTAB];
 	symname= strtab + symtab[symtab_index].st_name;
 
-	if (reloc_type != R_BFIN_FUNCDESC_VALUE) {
+	if (reloc_type != R_UBICOM32_FUNCDESC_VALUE) {
 		_dl_dprintf(2, "%s: Incorrect relocation type in jump relocations\n",
 			    _dl_progname);
 		_dl_exit(1);
@@ -125,7 +125,7 @@ _dl_parse(struct elf_resolve *tpnt, struct dyn_elf *scope,
 	strtab = (char *) tpnt->dynamic_info[DT_STRTAB];
 
 	for (i = 0; i < rel_size; i++, rpnt++) {
-	        int res;
+		int res;
 
 		symtab_index = ELF_R_SYM(rpnt->r_info);
 		debug_sym(symtab,strtab,symtab_index);
@@ -141,7 +141,7 @@ _dl_parse(struct elf_resolve *tpnt, struct dyn_elf *scope,
 			_dl_dprintf(2, "symbol '%s': ", strtab + symtab[symtab_index].st_name);
 
 		if (res <0) {
-		        int reloc_type = ELF_R_TYPE(rpnt->r_info);
+			int reloc_type = ELF_R_TYPE(rpnt->r_info);
 #if defined (__SUPPORT_LD_DEBUG__)
 			_dl_dprintf(2, "can't handle reloc type %s\n ", _dl_reltypes(reloc_type));
 #else
@@ -213,15 +213,15 @@ _dl_do_reloc (struct elf_resolve *tpnt,struct dyn_elf *scope,
 	  old_val = 0;
 #endif
 	switch (reloc_type) {
-	case R_BFIN_unused0:
+	case R_UBICOM32_NONE:
 		break;
-	case R_BFIN_byte4_data:
+	case R_UBICOM32_32:
 		if ((long)reloc_addr_packed & 3)
 			reloc_value = reloc_addr_packed->v += symbol_addr;
 		else
 			reloc_value = *reloc_addr += symbol_addr;
 		break;
-	case R_BFIN_FUNCDESC_VALUE:
+	case R_UBICOM32_FUNCDESC_VALUE:
 		funcval.entry_point = (void*)symbol_addr;
 		/* The addend of FUNCDESC_VALUE
 		   relocations referencing global
@@ -236,11 +236,19 @@ _dl_do_reloc (struct elf_resolve *tpnt,struct dyn_elf *scope,
 				= symbol_tpnt->loadaddr.got_value;
 		else
 			funcval.got_value = 0;
-		__asm__ ("%0 = %2; %1 = %H2;"
-			 : "=m" (*(struct funcdesc_value *)reloc_addr), "=m" (((long *)reloc_addr)[1])
-			 : "d" (funcval));
+
+/// XXX this is my best guess as to what I should be doing, but I'm
+/// putting a break-point here so I can inspect the first time this is
+/// used.
+		__asm__ (
+		"	bkpt -1				\n\t"
+		"	move.4 0(%0), 0(%1)		\n\t"
+		"	move.4 4(%0), 4(%1)		\n\t"
+			:
+			: "a" (reloc_addr), "a" (&funcval)
+			: "memory" );
 		break;
-	case R_BFIN_FUNCDESC:
+	case R_UBICOM32_FUNCDESC:
 		if ((long)reloc_addr_packed & 3)
 			reloc_value = reloc_addr_packed->v;
 		else
@@ -263,10 +271,10 @@ _dl_do_reloc (struct elf_resolve *tpnt,struct dyn_elf *scope,
 	if (_dl_debug_reloc && _dl_debug_detail) {
 		_dl_dprintf(_dl_debug_file, "\tpatched: %x ==> %x @ %x", old_val, reloc_value, reloc_addr);
 		switch (reloc_type) {
-		case R_BFIN_FUNCDESC_VALUE:
+		case R_UBICOM32_FUNCDESC_VALUE:
 			_dl_dprintf(_dl_debug_file, " got %x", ((struct funcdesc_value *)reloc_value)->got_value);
 			break;
-		case R_BFIN_FUNCDESC:
+		case R_UBICOM32_FUNCDESC:
 			if (! reloc_value)
 				break;
 			_dl_dprintf(_dl_debug_file, " funcdesc (%x,%x)",
@@ -300,11 +308,11 @@ _dl_do_lazy_reloc (struct elf_resolve *tpnt,
 	old_val = (unsigned long)reloc_addr->entry_point;
 #endif
 		switch (reloc_type) {
-			case R_BFIN_unused0:
+			case R_UBICOM32_NONE:
 				break;
-			case R_BFIN_FUNCDESC_VALUE:
+			case R_UBICOM32_FUNCDESC_VALUE:
 				funcval = *reloc_addr;
-				funcval.entry_point = DL_RELOC_ADDR(tpnt->loadaddr, funcval.entry_point);
+				funcval.entry_point = (void*)DL_RELOC_ADDR(tpnt->loadaddr, funcval.entry_point);
 				funcval.got_value = tpnt->loadaddr.got_value;
 				*reloc_addr = funcval;
 				break;
@@ -333,8 +341,8 @@ _dl_parse_relocation_information
   return _dl_parse(rpnt->dyn, rpnt->dyn->symbol_scope, rel_addr, rel_size, _dl_do_reloc);
 }
 
+#if 0
 /* We don't have copy relocs.  */
-
 int
 _dl_parse_copy_information
 (struct dyn_elf *rpnt __attribute__((unused)),
@@ -343,8 +351,7 @@ _dl_parse_copy_information
 {
   return 0;
 }
-
+#endif
 #ifndef IS_IN_libdl
 # include "../../libc/sysdeps/linux/bfin/crtreloc.c"
 #endif
-
