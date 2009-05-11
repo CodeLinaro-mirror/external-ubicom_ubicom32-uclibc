@@ -71,9 +71,16 @@
 	.weak	_fini
 #endif
 
+	.globl	_start
+	.type	_start,@function
+_start:
+	/*
+	 * For PIC images we are changing the default linker script back to use
+	 * _start, until the transition complete keep start around
+	 */
 	.globl	start
-	.type	start,@function
-start:
+	.set start,_start
+
 	/*
 	 * Grab the environment stuff from stack and set up d1, d2 with it.
 	 */
