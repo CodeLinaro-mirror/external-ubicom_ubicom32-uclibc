@@ -50,7 +50,34 @@ USA.  */
 
 	.text
 	.p2align 4
+#if 0
+	/*
+	 * Here is what the linker will use for the PLT.
+	 */
+PLT_functionX:	/* (at entry a0 contains GOT for this library)  */
+	movei	d15, # -%lo(got_funcdescX) ; load offset for GOT
+	lea.4	a4, (a0, d15)	; a4 is now the function descriptor
+	move.4	a3, 0(a4)	; get entry_point
+	move.4	a0, 4(a4)	; set new GOT
 
+	/*
+	 * jump to resovled function OR PLT_trampoline Nat had some code here
+	 * that uses the stack instead of a3 to reduces hazards.
+	 */
+	calli	a3, (a3)
+
+
+PLT_trampoline:
+	/*
+	 * find the old got by undoing what was done above. An alternative
+	 * could have been to ‘save’ the old got in say d14 but that would add 1
+	 * instruction to every PLT and there is only 1 PLT trampoline per library.
+	 */
+	sub.4	d15, #0, d15	; reverse the index
+	lea.4 a0, (a4, d15)    /* recover the old got (which would have been the
+					same as 4(a4) in the bfin or frv) */
+	ret	(a0)		; jump to _dl_linux_resolve
+#endif
 	.hidden	_dl_linux_resolve
 	.global	_dl_linux_resolve
 	.type	_dl_linux_resolve,@function
@@ -79,7 +106,7 @@ _dl_linux_resolve:
 	move.4 d1, 8(a3)	; reference to GOT table entry which
 				; contains the relocation information.
 
-	move.4 a0, 4(a0) ; switch to GOT fpr _dl_linux_resolve
+	move.4 a0, 4(a0) ; switch to GOT for _dl_linux_resolve
 	call	a5, _dl_linux_resolver;
 
 	/* Move aside return value that contains the FUNCDESC_VALUE.  */

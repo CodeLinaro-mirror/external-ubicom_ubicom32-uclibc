@@ -242,8 +242,8 @@ _dl_do_reloc (struct elf_resolve *tpnt,struct dyn_elf *scope,
 /// used.
 		__asm__ (
 		"	bkpt -1				\n\t"
-		"	move.4 0(%0), 0(%1)		\n\t"
 		"	move.4 4(%0), 4(%1)		\n\t"
+		"	move.4 0(%0), 0(%1)		\n\t" /* Must to entry_point last */
 			:
 			: "a" (reloc_addr), "a" (&funcval)
 			: "memory" );
