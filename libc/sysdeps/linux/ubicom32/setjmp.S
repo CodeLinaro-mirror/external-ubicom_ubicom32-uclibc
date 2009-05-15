@@ -1,7 +1,7 @@
 /* Setjmp for Ubicom32 */
 	.global _setjmp
 _setjmp:
-	lea.1	a3, (a0, d0)	; A3 now holds the jmp buf that was passed in.
+	movea	a3, d0		; A3 now holds the jmp buf that was passed in.
 	move.4	(a3)4++, d14
 	move.4  (a3)4++, a0			
 	move.4  (a3)4++, a1			
@@ -19,7 +19,7 @@ _setjmp:
  */
 	.global __sigsetjmp
 __sigsetjmp:
-	lea.1	a3, (a0, d0)	; A3 now holds the jmp buf that was passed in.
+	movea	a3, d0		; A3 now holds the jmp buf that was passed in.
 	move.4	(a3)4++, d14
 	move.4  (a3)4++, a0			
 	move.4  (a3)4++, a1			
@@ -34,7 +34,7 @@ __sigsetjmp:
 
 	.global	__longjmp
 __longjmp:
-	lea.1	a3, (a0, d0)	; A3 now holds the jmp buf that was passed in.
+	movea	a3, d0		; A3 now holds the jmp buf that was passed in.
 	move.4  d14, (a3)4++			
 	move.4  a0 , (a3)4++			
 	move.4  a1 , (a3)4++			
