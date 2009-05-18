@@ -35,9 +35,13 @@ Boston, MA 02111-1307, USA.  */
 	.ident  "GNU C crtn.o"
 
 	.section .init
+#ifdef __UBICOM32_FDPIC__
 	move.4	a0, 4(sp)++
+#endif
 	ret	(sp)4++
 
 	.section .fini
+#ifdef __UBICOM32_FDPIC__
 	move.4	a0, 4(sp)++
+#endif
 	ret	(sp)4++

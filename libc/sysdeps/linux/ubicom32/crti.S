@@ -39,9 +39,9 @@ Boston, MA 02111-1307, USA.  */
 	.type	_init, @function
 _init:
 	move.4 -4(sp)++, a5
+#ifdef __UBICOM32_FDPIC__
 	move.4 -4(sp)++, a0
-
-;;; TODO Add support for shared libs
+#endif
 
 	.section .fini
 	.align	2
@@ -49,5 +49,6 @@ _init:
 	.type	_fini, @function
 _fini:
 	move.4 -4(sp)++, a5
+#ifdef __UBICOM32_FDPIC__
 	move.4 -4(sp)++, a0
-;;; TODO Add support for shared libs
+#endif
