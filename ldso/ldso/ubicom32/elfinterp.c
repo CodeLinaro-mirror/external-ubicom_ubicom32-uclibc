@@ -36,6 +36,7 @@ USA.  */
    Programmers guide: Ansi C and Programming Support Tools", which did
    a more than adequate job of explaining everything required to get this
    working. */
+extern int _dl_ubicom32_resolve_pending(void) __attribute__((__visibility__("hidden")));
 
 struct funcdesc_value volatile *__attribute__((__visibility__("hidden")))
 _dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry)
@@ -96,10 +97,19 @@ _dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry)
 				    got_entry);
 	}
 	if (1 || !_dl_debug_nofixups) {
-		*got_entry = funcval;
+		got_entry->entry_point = ((unsigned long *)&_dl_ubicom32_resolve_pending)[0];
+		got_entry->got_value = funcval.got_value;
+		got_entry->entry_point = funcval.entry_point;
 	}
 #else
-	*got_entry = funcval;
+	/*
+	 * initially set the entry point to resolve pending before starting
+	 * the update. This has the effect of putting all other requests in a
+	 * holding pattern until the resolution is completed.
+	 */
+	got_entry->entry_point = ((unsigned long *)&_dl_ubicom32_resolve_pending)[0];
+	got_entry->got_value = funcval.got_value;
+	got_entry->entry_point = funcval.entry_point;
 #endif
 
 	return got_entry;

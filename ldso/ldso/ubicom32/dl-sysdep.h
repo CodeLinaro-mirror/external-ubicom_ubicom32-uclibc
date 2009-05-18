@@ -62,7 +62,7 @@ struct funcdesc_value
 {
   void *entry_point;
   void *got_value;
-  int  relocation;
+/*int  relocation; not sure if this required, but it does exist */
 };
 
 extern int _dl_linux_resolve(void) __attribute__((__visibility__("hidden")));

@@ -37,7 +37,8 @@ USA.  */
  * 8(a0) is pointer to "structure elf_resolve" of the module where the call
  *	originated from
  *
- * a3 is pointing to the GOT table entry
+ * a3 is pointing to the function descriptor in the GOT table, and 8(a3) the
+ * resolver lookup information.
  *
  * _dl_linux_resolve calls _dl_linux_resolver passing it pointer to
  * struct elf_resolve and the relocation entry.
@@ -48,40 +49,38 @@ USA.  */
  * original arguments, then jump to the fixed up address.
  */
 
-	.text
-	.p2align 4
 #if 0
 	/*
 	 * Here is what the linker will use for the PLT.
 	 */
-PLT_functionX:	/* (at entry a0 contains GOT for this library)  */
+sample_PLT_functionX:	/* (at entry a0 contains GOT for this library)  */
 	movei	d15, # -%lo(got_funcdescX) ; load offset for GOT
-	lea.4	a4, (a0, d15)	; a4 is now the function descriptor
-	move.4	a3, 0(a4)	; get entry_point
-	move.4	a0, 4(a4)	; set new GOT
+	lea.4	a3, (a0, d15)	; a4 is now the function descriptor
+	move.4	a4, 0(a3)	; get entry_point
+	move.4	a0, 4(a3)	; set new GOT
 
 	/*
 	 * jump to resovled function OR PLT_trampoline Nat had some code here
 	 * that uses the stack instead of a3 to reduces hazards.
 	 */
-	calli	a3, (a3)
+	calli	a4, 0(a4)
 
 
-PLT_trampoline:
+sample_PLT_trampoline:
 	/*
 	 * find the old got by undoing what was done above. An alternative
 	 * could have been to ‘save’ the old got in say d14 but that would add 1
 	 * instruction to every PLT and there is only 1 PLT trampoline per library.
 	 */
-	sub.4	d15, #0, d15	; reverse the index
-	lea.4 a0, (a4, d15)    /* recover the old got (which would have been the
-					same as 4(a4) in the bfin or frv) */
 	ret	(a0)		; jump to _dl_linux_resolve
 #endif
+
+	.text
+	.p2align 4
+
 	.hidden	_dl_linux_resolve
 	.global	_dl_linux_resolve
 	.type	_dl_linux_resolve,@function
-
 _dl_linux_resolve:
 	/* Preserve arguments and return address  */
 	move.4	-4(sp)++, d0
@@ -137,3 +136,26 @@ _dl_linux_resolve:
 	calli  a4, 0(a4)	; call through a4, a5 remains
 
 	.size	_dl_linux_resolve, . - _dl_linux_resolve
+
+	.hidden	_dl_ubicom32_resolve_pending
+	.global	_dl_ubicom32_resolve_pending
+	.type	_dl_ubicom32_resolve_pending,@function
+
+_dl_ubicom32_resolve_pending:
+	/*
+	 * A special function that is used to ensure thread saftly when the fd
+	 * for a particular resolution is being updated.
+	 *
+	 * At entry, a3 must point to the FD.  While the FD is being updated the
+	 * entry_point will continue to point to _dl_ubicom32_resolve_pending so
+	 * we will effectively spin until the resolver update is complete.
+	 */
+
+	move.4	a4, 0(a3)	; get entry_point
+	move.4	a0, 4(a3)	; set new GOT
+
+	/*
+	 * jump to resovled function or back to _dl_ubicom32_resolve_pending.
+	 */
+	calli	a4, 0(a4)
+	.size	_dl_ubicom32_resolve_pending, . - _dl_ubicom32_resolve_pending
