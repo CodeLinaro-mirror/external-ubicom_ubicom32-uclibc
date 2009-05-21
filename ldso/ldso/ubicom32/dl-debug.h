@@ -69,5 +69,4 @@ static const char *_dl_reltypes_tab[] =
 #if 1
 	[200] "R_UBICOM32_GNU_VTINHERIT" , "R_UBICOM32_GNU_VTENTRY"
 #endif
-#endif
 };
