@@ -61,10 +61,15 @@ USA.  */
 
 __asm__(
 	"	.text							\n\t"
+#if 0
+	"	.global	_start						\n\t"
+	"	.type	_start,@function				\n\t"
+	"_start:\n\t"
+#else
 	"	.global	_dl_boot					\n\t"
 	"	.type	_dl_boot,@function				\n\t"
 	"_dl_boot:\n\t"
-
+#endif
 	/*
 	 * Jump to .Lcall storing the location .Lcall in a5
 	 */
@@ -151,9 +156,8 @@ __asm__(
 	 * Setup to call the main entry point, starting with passing our FINI
 	 * ptr() to the user in d11
 	 */
-	"	moveai	a3, #%funcdesc_got_hi(_dl_fini)			\n\t"
-	"	lea.1	d4, %funcdesc_got_lo(_dl_fini)(a3)		\n\t"
-	"	move.4	d11, (a0, d4)					\n\t"
+	"	movei	d11, #%got_funcdesc_lo(_dl_fini)		\n\t"
+	"	move.4	d11, (a0, d11)					\n\t"
 
 	/*
 	 * restore the load map from the kernel.

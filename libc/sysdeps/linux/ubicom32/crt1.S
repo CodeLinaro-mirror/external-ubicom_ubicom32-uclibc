@@ -120,8 +120,7 @@ _start:
 	 * Load pointer to main into d0
 	 */
 #ifdef __UBICOM32_FDPIC__
-	moveai	a3, #%funcdesc_got_hi(main)
-	lea.1	d0, %funcdesc_got_lo(main)(a3)
+	movei	d0, #%got_funcdesc_lo(main)
 	move.4	d0, (a0, d0)
 #else
 	moveai	a3, #%hi(main)
@@ -139,8 +138,7 @@ _start:
 	 * Load pointer to _init into d3
 	 */
 #ifdef __UBICOM32_FDPIC__
-	moveai	a3, #%funcdesc_got_hi(_init)
-	lea.1	d3, %funcdesc_got_lo(_init)(a3)
+	movei	d3, #%got_funcdesc_lo(_init)
 	move.4	d3, (a0, d3)
 #else
 	moveai	a3, #%hi(_init)
@@ -151,8 +149,7 @@ _start:
 	 * Load pointer to _fini into d4
 	 */
 #ifdef __UBICOM32_FDPIC__
-	moveai	a3, #%funcdesc_got_hi(_fini)
-	lea.1	d4, %funcdesc_got_lo(_fini)(a3)
+	movei	d4, #%got_funcdesc_lo(_fini)
 	move.4	d4, (a0, d4)
 #else
 	moveai	a3, #%hi(_fini)
