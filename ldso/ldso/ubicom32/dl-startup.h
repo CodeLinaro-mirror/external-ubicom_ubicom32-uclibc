@@ -61,7 +61,7 @@ USA.  */
 
 __asm__(
 	"	.text							\n\t"
-#if 0
+#if 1
 	"	.global	_start						\n\t"
 	"	.type	_start,@function				\n\t"
 	"_start:\n\t"

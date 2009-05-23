@@ -89,8 +89,7 @@ do {									\
 	__asm__ (							\
 	"	call a3, 1f;				\n\t"		\
 	"1:	move.4	%1, a3;				\n\t"		\
-	"	moveai	a3, #%%got_hi(1b)		\n\t"		\
-	"	lea.1	%0, %%got_lo(1b)(a3)		\n\t"		\
+	"	movei	%0, #%%got_lo(1b)		\n\t"		\
 	"	move.4	%0, (%3, %0)			\n\t"		\
 	"	add.4	%1, %1, %0;			\n\t"		\
 	"	add.4	%1, %1, %2;			\n\t"		\

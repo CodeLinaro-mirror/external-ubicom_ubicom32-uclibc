@@ -363,5 +363,5 @@ _dl_parse_copy_information
 }
 #endif
 #ifndef IS_IN_libdl
-# include "../../libc/sysdeps/linux/bfin/crtreloc.c"
+# include "../../libc/sysdeps/linux/ubicom32/crtreloc.c"
 #endif
