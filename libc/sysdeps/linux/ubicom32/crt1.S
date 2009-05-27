@@ -87,17 +87,16 @@ _start:
 	/* P0 contains a pointer to the program's load map.  */
 	call	a3, .Lcall;
 .Lcall:
-	move.4	d4,a5
-	moveai	a3, #%hi(.Lcall)
-	lea.1	d0, %lo(.Lcall)(a3)
-	sub.4	d0, d4, d0
+	move.4	d0, d1 ; load exec_map_addr
+	moveai	a4, #%hi(.Lcall)
+	lea.1	d15, %lo(.Lcall)(a4)
+	sub.4	d15, a3, d15 	;  difference between .Lcall and actuall address of .Lcall
 	moveai	a3, #%hi(__ROFIXUP_LIST__)
 	lea.1	d1, %lo(__ROFIXUP_LIST__)(a3)
 	moveai	a3, #%hi(__ROFIXUP_END__)
 	lea.1	d2, %lo(__ROFIXUP_END__)(a3)
-	add.4	d1, d1, d0
-	add.4	d2, d2, d0
-	move.4	d0, d8 ; load exec_map_addr
+	add.4	d1, d1, d15
+	add.4	d2, d2, d15
 	call	a5, __self_reloc	; returns GOT in d0
 	move.4	a0, d0	; set GOT
 #endif
@@ -162,7 +161,7 @@ _start:
 #endif
 
 #ifdef __UBICOM32_FDPIC__
-	move.4	d5, d11		; ldso _fini funcdesc (see dl-startup.h)
+	move.4	d5, a1		; ldso _fini funcdesc (see dl-startup.h)
 #else
 	movei	d5, #0		; rtld_fini (not used)
 #endif

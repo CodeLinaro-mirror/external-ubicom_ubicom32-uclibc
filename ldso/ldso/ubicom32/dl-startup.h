@@ -56,7 +56,7 @@ USA.  */
  *
  * - d3 is dynamic_addr which as far as I can tell is the stack pointer.
  *
- * - d4 is set to zero and will later be initialised to ldso _dl_fini funcdesc
+ * - a1 is set to zero and will later be initialised to ldso _dl_fini funcdesc
  */
 
 __asm__(
@@ -154,10 +154,10 @@ __asm__(
 
 	/*
 	 * Setup to call the main entry point, starting with passing our FINI
-	 * ptr() to the user in d11
+	 * ptr() to the user in a1
 	 */
-	"	movei	d11, #%got_funcdesc_lo(_dl_fini)		\n\t"
-	"	move.4	d11, (a0, d11)					\n\t"
+	"	movei	d15, #%got_funcdesc_lo(_dl_fini)		\n\t"
+	"	move.4	a1, (a0, d15)					\n\t"
 
 	/*
 	 * restore the load map from the kernel.

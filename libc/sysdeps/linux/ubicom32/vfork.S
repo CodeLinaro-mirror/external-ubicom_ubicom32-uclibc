@@ -26,7 +26,7 @@ vfork:
 #else
 	moveai	a3, #%hi(__syscall_error)
 	calli	a3, %lo(__syscall_error)(a3)	; __syscall_error will return -1 and not come back here.
-	#endif
+#endif
 1:
 	calli	a5, 0(a5)
 	.size vfork, . - vfork

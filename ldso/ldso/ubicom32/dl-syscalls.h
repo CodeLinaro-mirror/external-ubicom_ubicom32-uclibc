@@ -204,5 +204,3 @@ static __always_inline _syscall1(int, _dl_sram_free, __ptr_t, addr);
 static __always_inline _syscall3(__ptr_t, _dl_dma_memcpy,
 			__ptr_t, dest, __ptr_t, src, size_t, len);
 #endif
-
-#define __UCLIBC_MMAP_HAS_6_ARGS__
