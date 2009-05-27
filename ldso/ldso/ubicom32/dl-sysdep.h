@@ -88,17 +88,16 @@ do {									\
 	const char *__p, *__scratch;					\
 	__asm__ (							\
 	"	call a3, 1f;				\n\t"		\
-	"1:	move.4	%1, a3;				\n\t"		\
-	"	movei	%0, #%%got_lo(1b)		\n\t"		\
+	"1:	movei	%0, #%%got_lo(1b)		\n\t"		\
 	"	move.4	%0, (%3, %0)			\n\t"		\
-	"	add.4	%1, %1, %0;			\n\t"		\
+	"	sub.4	%1, a3, %0;			\n\t"		\
 	"	add.4	%1, %1, %2;			\n\t"		\
 	: "=&d" (__scratch), "=&d" (__p)				\
 	: "d" (__s), "a" (dl_boot_got_pointer)				\
 	: "a3", "a4", "d15");						\
 	SEND_STDERR (__p);						\
 	{	int __t;						\
-		for (__t = 0; __t < 0x1000000; __t++) __asm__ __volatile__ (""); } \
+		for (__t = 0; __t < 0x100000; __t++) __asm__ __volatile__ (""); } \
 } while (0)
 
 #define DL_LOADADDR_TYPE struct elf32_fdpic_loadaddr

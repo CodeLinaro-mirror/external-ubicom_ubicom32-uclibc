@@ -48,15 +48,15 @@ USA.  */
  * The kernel leaves the main apps args on the stack (positive offsets), and
  * communicates the load maps as follows
  *
- * - d8 is set to the exec_map_addr (struct elf32_fdpic_loadmap *), which is the
+ * - d1 is set to the exec_map_addr (struct elf32_fdpic_loadmap *), which is the
  *   current state of the mapped application.
  *
- * - d9 is set to interp_map_addr (struct elf32_fdpic_loadmap *), which is use
+ * - d2 is set to interp_map_addr (struct elf32_fdpic_loadmap *), which is use
  *    by ldso to relocate itself.
  *
- * - d10 is dynamic_addr which as far as I can tell is the stack pointer.
+ * - d3 is dynamic_addr which as far as I can tell is the stack pointer.
  *
- * - d11 is set to zero and will later be initialised to ldso _dl_fini funcdesc
+ * - d4 is set to zero and will later be initialised to ldso _dl_fini funcdesc
  */
 
 __asm__(
@@ -88,9 +88,9 @@ __asm__(
 	 *		32  start of &original stack
 	 */
 	"	pdec	sp, 32(sp); reserve stack space			\n\t"
-	"	move.4	0(sp), d8 ; exec_map_addr			\n\t"
-	"	move.4	4(sp), d9 ; interp_map_addr			\n\t"
-	"	move.4	8(sp), d10; dynamic_addr			\n\t"
+	"	move.4	0(sp), d1 ; exec_map_addr			\n\t"
+	"	move.4	4(sp), d2 ; interp_map_addr			\n\t"
+	"	move.4	8(sp), d3; dynamic_addr				\n\t"
 
 	/*
 	 * Load linker version of .Lcall in to d0
@@ -121,10 +121,10 @@ __asm__(
 	 * Load interp_map_addr into d0, if interp_map_addr is null use
 	 * exec_map_addr.
 	 */
-	"	move.4	d0, d9 ; load interp_map_addr			\n\t"
+	"	move.4	d0, 4(sp) ; load interp_map_addr	       	\n\t"
 	"	cmpi	d0, #0						\n\t"
 	"	jmpne.f	1f						\n\t"
-	"	move.4	d0, d8 ; load exec_map_addr			\n\t"
+	"	move.4	d0, 0(sp) ; load exec_map_addr			\n\t"
 
 	/*
 	 * call __self_reloc(map, void ***p, void ***e)
@@ -162,9 +162,9 @@ __asm__(
 	/*
 	 * restore the load map from the kernel.
 	 */
-	"	move.4	d8, 0(sp)	; restore exec_map_addr		\n\t"
-	"	move.4	d9, 4(sp)	; restore interp_map_addr	\n\t"
-	"	move.4	d10, 8(sp)	; restore dynamic_addr		\n\t"
+	"	move.4	d1, 0(sp)	; restore exec_map_addr		\n\t"
+	"	move.4	d2, 4(sp)	; restore interp_map_addr	\n\t"
+	"	move.4	d3, 8(sp)	; restore dynamic_addr		\n\t"
 
 	/*
 	 * _dl_start returned the main apps entry point in dl_main_funcdesc,
