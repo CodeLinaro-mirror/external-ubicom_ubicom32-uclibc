@@ -113,21 +113,21 @@ _dl_linux_resolve:
 	move.4 a3, d0;
 
 	/* Restore arguments.  */
-	move.4	a5, 4(sp)++
-	move.4	d13, 4(sp)++
-	move.4	d12, 4(sp)++
-	move.4	d11, 4(sp)++
-	move.4	d10, 4(sp)++
-	move.4	d9, 4(sp)++
-	move.4	d8, 4(sp)++
-	move.4	d7, 4(sp)++
-	move.4	d6, 4(sp)++
-	move.4	d5, 4(sp)++
-	move.4	d4, 4(sp)++
-	move.4	d3, 4(sp)++
-	move.4	d2, 4(sp)++
-	move.4	d1, 4(sp)++
-	move.4	d0, 4(sp)++
+	move.4	a5, (sp)4++
+	move.4	d13, (sp)4++
+	move.4	d12, (sp)4++
+	move.4	d11, (sp)4++
+	move.4	d10, (sp)4++
+	move.4	d9, (sp)4++
+	move.4	d8, (sp)4++
+	move.4	d7, (sp)4++
+	move.4	d6, (sp)4++
+	move.4	d5, (sp)4++
+	move.4	d4, (sp)4++
+	move.4	d3, (sp)4++
+	move.4	d2, (sp)4++
+	move.4	d1, (sp)4++
+	move.4	d0, (sp)4++
 
 	/* Now jump to the actual function.  */
 	/* a3 contains func_desc resolution */
