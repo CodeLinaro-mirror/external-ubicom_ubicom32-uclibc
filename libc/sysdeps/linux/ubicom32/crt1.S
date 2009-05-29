@@ -81,7 +81,7 @@ _start:
 	 * _start, until the transition complete keep start around
 	 */
 	.globl	start
-	.set 	start,_start
+	.set	start,_start
 
 #if defined(__UBICOM32_FDPIC__) && !defined(L_Scrt1)
 	/* P0 contains a pointer to the program's load map.  */
@@ -90,7 +90,7 @@ _start:
 	move.4	d0, d1 ; load exec_map_addr
 	moveai	a4, #%hi(.Lcall)
 	lea.1	d15, %lo(.Lcall)(a4)
-	sub.4	d15, a3, d15 	;  difference between .Lcall and actuall address of .Lcall
+	sub.4	d15, a3, d15	;  difference between .Lcall and actual address of .Lcall
 	moveai	a3, #%hi(__ROFIXUP_LIST__)
 	lea.1	d1, %lo(__ROFIXUP_LIST__)(a3)
 	moveai	a3, #%hi(__ROFIXUP_END__)
@@ -130,7 +130,12 @@ _start:
 	 * Grab the environment stuff from stack and set up d1, d2 with it.
 	 */
 	move.4	d1, (sp)
+#ifdef __UBICOM32_FDPIC__
+	/* For FDPIC the calling convention is different than flat */
+	lea.1	d2, 4(sp)
+#else
 	move.4	d2, 4(sp)
+#endif
 
 #ifdef __UCLIBC_CTOR_DTOR__
 	/*
@@ -178,4 +183,3 @@ _start:
 #endif
 
 	bkpt #-1		; Crash if somehow `exit' does return.
-
