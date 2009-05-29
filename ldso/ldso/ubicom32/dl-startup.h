@@ -61,15 +61,9 @@ USA.  */
 
 __asm__(
 	"	.text							\n\t"
-#if 1
 	"	.global	_start						\n\t"
 	"	.type	_start,@function				\n\t"
 	"_start:\n\t"
-#else
-	"	.global	_dl_boot					\n\t"
-	"	.type	_dl_boot,@function				\n\t"
-	"_dl_boot:\n\t"
-#endif
 	/*
 	 * Jump to .Lcall storing the location .Lcall in a5
 	 */
@@ -132,6 +126,7 @@ __asm__(
 	 */
 	"1:	call	a5, __self_reloc ; returns a0 in d0		\n\t"
 	"	move.4	a0, d0 ; set GOT				\n\t"
+	"	move.4	a2, d0 ; save GOT				\n\t"
 
 	/*
 	 * now setup to call
@@ -154,10 +149,10 @@ __asm__(
 
 	/*
 	 * Setup to call the main entry point, starting with passing our FINI
-	 * ptr() to the user in a1
+	 * ptr() to the user in a1 (remember we saved the got in a2)
 	 */
 	"	movei	d15, #%got_funcdesc_lo(_dl_fini)		\n\t"
-	"	move.4	a1, (a0, d15)					\n\t"
+	"	move.4	a1, (a2, d15)					\n\t"
 
 	/*
 	 * restore the load map from the kernel.
@@ -175,7 +170,7 @@ __asm__(
 	"	lea.1	sp, 32(sp); restore original stack ptr (args)	\n\t"
 	"	calli	a5, 0(a5)					\n\t"
 	"	bkpt	-1; should never get here			\n\t"
-	"	.size	_dl_boot, . - _dl_boot				\n\t"
+	"	.size	_start, . - _start				\n\t"
 );
 
 #undef DL_START

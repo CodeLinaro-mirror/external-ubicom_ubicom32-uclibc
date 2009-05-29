@@ -147,7 +147,7 @@ _dl_mmap(__ptr_t addr, size_t len, int prot, int flags, int fd, __off_t offset)
 }
 #endif
 
-#ifdef __NR_pread
+#ifdef __NR_pread64
 #ifdef DYNAMIC_LOADER_IN_SIMULATOR
 #include <unistd.h>
 
@@ -176,7 +176,7 @@ _dl_pread(int fd, void *buf, size_t count, off_t offset)
   return ret;
 }
 #else
-#define __NR___syscall_pread __NR_pread
+#define __NR___syscall_pread __NR_pread64
 static __always_inline _syscall5(ssize_t, __syscall_pread, int, fd, void *, buf,
 			size_t, count, off_t, offset_hi, off_t, offset_lo);
 

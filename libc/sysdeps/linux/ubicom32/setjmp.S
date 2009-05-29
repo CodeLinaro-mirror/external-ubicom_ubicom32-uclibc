@@ -14,7 +14,7 @@ _setjmp:
 	move.4	d0, #0
 
 	calli	a5, 0(a5)
-	.size __setjmp, . - __setjmp
+	.size _setjmp, . - _setjmp
 
 /*
  * __sigsetjmp for Ubicom32
