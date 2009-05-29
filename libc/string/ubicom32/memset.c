@@ -16,6 +16,12 @@
    Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
    02111-1307 USA.  */
 
+#ifdef __FDPIC__
+/*
+ * ASM below is not FDPIC compatible so just use the generic.
+ */
+#include "../generic/memset.c"
+#else
 #include <string.h>
 
 typedef unsigned long addr_t;
@@ -101,3 +107,4 @@ void *memset (void *s, int c, size_t n)
         return s_ret;
 }
 libc_hidden_def(memset)
+#endif // !__FDPIC__

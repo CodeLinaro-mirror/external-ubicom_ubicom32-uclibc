@@ -19,6 +19,12 @@
    Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
    02111-1307 USA.  */
 
+#ifdef __FDPIC__
+/*
+ * ASM below is not FDPIC compatible so just use the generic.
+ */
+#include "../generic/memcpy.c"
+#else
 #include <string.h>
 
 typedef unsigned long addr_t;
@@ -143,3 +149,5 @@ void *memcpy (void *dest, const void *src, size_t n)
         return dest_ret;
 }
 libc_hidden_def(memcpy)
+
+#endif // !__FDPIC__
