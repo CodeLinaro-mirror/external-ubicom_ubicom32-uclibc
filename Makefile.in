@@ -538,20 +538,20 @@ romfs:
 	      $(ROMFSINST) $(SHARED_TARGET) /lib/lib$(LIBID).so; \
 	fi
 ifeq ($(strip $(HAVE_SHARED)),y)
-	set -e; for i in lib/lib*-$(UCLIBC_VERSION).so lib/*.so.*; do \
+	set -e; for i in lib/lib*-$(VERSION).so lib/*.so.*; do \
 		if [ -L $$i ]; then \
 			$(ROMFSINST) -s `readlink $$i` /$$i; \
 		else \
-			$(ROMFSINST) -p 755 $$i /lib; \
+			$(ROMFSINST) -S -p 755 $$i /lib; \
 		fi; \
 	done
-	set -e; if [ -x lib/ld-uClibc-$(UCLIBC_VERSION).so ] ; then \
-		$(ROMFSINST) -p 755 lib/ld-uClibc-$(UCLIBC_VERSION).so /lib; \
+	set -e; if [ -x lib/ld-uClibc-$(VERSION).so ] ; then \
+		$(ROMFSINST) -p 755 lib/ld-uClibc-$(VERSION).so /lib; \
 		$(ROMFSINST) -s \
-		/lib/ld-uClibc-$(UCLIBC_VERSION).so \
+		/lib/ld-uClibc-$(VERSION).so \
 		/lib/ld-linux.so.2; \
 		$(ROMFSINST) -s \
-		/lib/ld-uClibc-$(UCLIBC_VERSION).so \
+		/lib/ld-uClibc-$(VERSION).so \
 		/lib/ld.so.1; \
 	fi
 endif
