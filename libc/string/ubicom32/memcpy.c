@@ -19,12 +19,6 @@
    Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA
    02111-1307 USA.  */
 
-#ifdef __FDPIC__
-/*
- * ASM below is not FDPIC compatible so just use the generic.
- */
-#include "../generic/memcpy.c"
-#else
 #include <string.h>
 
 typedef unsigned long addr_t;
@@ -34,31 +28,34 @@ libc_hidden_proto(memcpy)
 void *memcpy (void *dest, const void *src, size_t n)
 {
 	void *dest_ret = dest;
+	void *aligned_start;
 
 	if (likely((((addr_t)dest ^ (addr_t)src) & 3) == 0) && likely(n > 6)) {
 		size_t m;
 		n -= (4 - (addr_t)dest) & 0x03;
 		m = n >> 2;
 		__asm__ volatile (
+		"	call		%4, 99f			\n\t"	// load %4 with address of 99
+		"99:	movei		d15, #%%lo(1f-99b)	\n\t"	// load d15 with offset to 1 from 99
+		"	add.4		%4, %4, d15		\n\t"	// add difference
+
 		"	sub.4		d15, #0, %2		\n\t"	// set up for jump table
 		"	and.4		d15, #(32-1), d15	\n\t"	// d15 = (-m) & (32 - 1)
-		"	moveai		a3, #%%hi(1f)		\n\t"
-		"	lea.1		a3, %%lo(1f)(a3)	\n\t"
-		"	lea.4		a3, (a3,d15)		\n\t"
+		"	lea.4		%4, (%4,d15)		\n\t"
 
 		"	bfextu		d15, %0, #2		\n\t"	// d15 = (dest & 3)
 		"	jmpne.w.f	100f			\n\t"
-		"	calli		a3, 0(a3)		\n\t"	// 4-byte alignment
+		"	calli		%4, 0(%4)		\n\t"	// 4-byte alignment
 
 		"100:	cmpi		d15, #2			\n\t"
 		"	jmpne.s.f	101f			\n\t"
 		"	move.2		(%0)2++, (%1)2++	\n\t"
-		"	calli		a3, 0(a3)		\n\t"	// 2-byte alignment
+		"	calli		%4, 0(%4)		\n\t"	// 2-byte alignment
 
 		"101:	move.1		(%0)1++, (%1)1++	\n\t"
 		"	jmpgt.s.f	102f			\n\t"	// 3-byte alignment
 		"	move.2		(%0)2++, (%1)2++	\n\t"	// 1-byte alignment
-		"102:	calli		a3, 0(a3)		\n\t"
+		"102:	calli		%4, 0(%4)		\n\t"
 
 		"200:	cmpi		%3, #2			\n\t"
 		"	jmplt.s.f	201f			\n\t"
@@ -79,9 +76,9 @@ void *memcpy (void *dest, const void *src, size_t n)
 		"	and.4		%3, #3, %3		\n\t"	// check n
 		"	jmpne.w.f	200b			\n\t"
 		"2:						\n\t"
-			: "+a"(dest), "+a"(src), "+d"(m), "+d"(n)
+			: "+a"(dest), "+a"(src), "+d"(m), "+d"(n), "=a"(aligned_start)
 			:
-			: "d15", "a3", "memory"
+			: "d15", "memory", "cc"
 		);
 
 		return dest_ret;
@@ -92,18 +89,20 @@ void *memcpy (void *dest, const void *src, size_t n)
 		n -= (addr_t)dest & 0x01;
 		m = n >> 1;
 		__asm__ volatile (
+		"	call		%4, 99f			\n\t"	// load %4 with address of 99
+		"99:	movei		d15, #%%lo(1f-99b)	\n\t"	// load d15 with offset to 1 from 99
+		"	add.4		%4, %4, d15		\n\t"	// add difference
+
 		"	sub.4		d15, #0, %2		\n\t"	// set up for jump table
 		"	and.4		d15, #(32-1), d15	\n\t"	// d15 = (-m) & (32 - 1)
-		"	moveai		a3, #%%hi(1f)		\n\t"
-		"	lea.1		a3, %%lo(1f)(a3)	\n\t"
-		"	lea.4		a3, (a3,d15)		\n\t"
+		"	lea.4		%4, (%4,d15)		\n\t"
 
 		"	btst		%0, #0			\n\t"	// check bit 0
 		"	jmpne.w.f	100f			\n\t"
-		"	calli		a3, 0(a3)		\n\t"	// 4-byte alignment
+		"	calli		%4, 0(%4)		\n\t"	// 4-byte alignment
 
 		"100:	move.1		(%0)1++, (%1)1++	\n\t"
-		"	calli		a3, 0(a3)		\n\t"
+		"	calli		%4, 0(%4)		\n\t"
 
 		"200:	move.1		(%0)1++, (%1)1++	\n\t"
 		"	jmpt.w.t	2f			\n\t"
@@ -118,21 +117,23 @@ void *memcpy (void *dest, const void *src, size_t n)
 		"	jmpne.w.f	200b			\n\t"
 		"2:						\n\t"
 
-			: "+a"(dest), "+a"(src), "+d"(m), "+d"(n)
+			: "+a"(dest), "+a"(src), "+d"(m), "+d"(n), "=a"(aligned_start)
 			:
-			: "d15", "a3", "memory"
+			: "d15", "memory", "cc"
 		);
 		return dest_ret;
 	}
 
 	__asm__ volatile (
+	"	call		%3, 99f			\n\t"	// load %3 with address of 99
+	"99:	movei		d15, #%%lo(1f-99b)	\n\t"	// load d15 with offset to 1 from 99
+	"	add.4		%3, %3, d15		\n\t"	// add difference
+
 	"	sub.4		d15, #0, %2		\n\t"
 	"	jmpeq.w.f	2f			\n\t"
 	"	and.4		d15, #(16-1), d15	\n\t"	// d15 = (-n) & (16 - 1)
-	"	moveai		a3, #%%hi(1f)		\n\t"
-	"	lea.1		a3, %%lo(1f)(a3)	\n\t"
-	"	lea.4		a3, (a3,d15)		\n\t"
-	"	calli		a3, 0(a3)		\n\t"
+	"	lea.4		%3, (%3,d15)		\n\t"
+	"	calli		%3, 0(%3)		\n\t"
 
 	"1:	.rept		16			\n\t"
 	"	move.1		(%0)1++, (%1)1++	\n\t"
@@ -141,13 +142,11 @@ void *memcpy (void *dest, const void *src, size_t n)
 	"	jmpgt.w.f	1b			\n\t"
 	"2:						\n\t"
 
-		: "+a"(dest), "+a"(src), "+d"(n)
+		: "+a"(dest), "+a"(src), "+d"(n), "=a"(aligned_start)
 		:
-		: "d15", "a3", "memory"
+		: "d15", "memory", "cc"
 	);
 
 	return dest_ret;
 }
 libc_hidden_def(memcpy)
-
-#endif // !__FDPIC__
