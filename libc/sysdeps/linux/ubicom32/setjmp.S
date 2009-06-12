@@ -4,7 +4,10 @@
 	.type   _setjmp,@function
 _setjmp:
 	movea	a3, d0		; A3 now holds the jmp buf that was passed in.
-	move.4	(a3)4++, d14
+	move.4	(a3)4++, d10
+	move.4	(a3)4++, d11
+	move.4	(a3)4++, d12
+	move.4	(a3)4++, d13
 	move.4  (a3)4++, a0	; GOT
 	move.4  (a3)4++, a1
 	move.4  (a3)4++, a2
@@ -24,7 +27,10 @@ _setjmp:
 	.type   __sigsetjmp,@function
 __sigsetjmp:
 	movea	a3, d0		; A3 now holds the jmp buf that was passed in.
-	move.4	(a3)4++, d14
+	move.4	(a3)4++, d10
+	move.4	(a3)4++, d11
+	move.4	(a3)4++, d12
+	move.4	(a3)4++, d13
 	move.4  (a3)4++, a0	; GOT
 	move.4  (a3)4++, a1
 	move.4  (a3)4++, a2
@@ -45,7 +51,10 @@ __sigsetjmp:
 	.type   __longjmp,@function
 __longjmp:
 	movea	a3, d0		; A3 now holds the jmp buf that was passed in.
-	move.4  d14, (a3)4++
+	move.4  d10, (a3)4++
+	move.4  d11, (a3)4++
+	move.4  d12, (a3)4++
+	move.4  d13, (a3)4++
 	move.4  a0 , (a3)4++	; GOT
 	move.4  a1 , (a3)4++
 	move.4  a2 , (a3)4++

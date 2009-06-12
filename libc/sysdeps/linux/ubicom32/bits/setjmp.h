@@ -26,13 +26,15 @@
 
 #ifndef	_ASM
 /* 
- * This is the structure where we are going to save d14, A1, A2, A5, A6 and SP(A7).
+ * This is the structure where we are going to save D10-D13, A0, A1, A2, A5, A6 and SP(A7).
  * A5 is the return address. Call to setjmp will save these. Call to longjmp will return
  * Control to the address in A5.
  */
-   
 typedef struct setjmp_save_struct {
-	unsigned long  d14;		/* D14 */
+	unsigned long  d10;		/* D10 */
+	unsigned long  d11;		/* D11 */
+	unsigned long  d12;		/* D12 */
+	unsigned long  d13;		/* D13 */
 	unsigned long  a0;		/* A0  */
 	unsigned long  a1;		/* A1  */
 	unsigned long  a2;		/* A2  */
@@ -42,21 +44,6 @@ typedef struct setjmp_save_struct {
 } __jmp_buf[1];
 
 #endif
-
-
-#define JB_REGS		0
-#define JB_PC		32
-#define JB_SP		36
-#define JB_FP		40
-#define JB_GP		44
-#define JB_FPREGS 	48
-
-#if defined __HAVE_FPU__
-# define JB_SIZE 304
-#else
-# define JB_SIZE 48
-#endif
-
 
 /* Test if longjmp to JMPBUF would unwind the frame
    containing a local variable at ADDRESS.  */
