@@ -102,7 +102,7 @@ _dl_linux_resolve:
 	/* Prepare to call _dl_linux_resolver.  */
 	move.4 d0, 8(a0)	; reference to elf_resolve
 	/* Not aligned for space reasons.  */
-	move.4 d1, 8(a3)	; reference to GOT table entry which
+	move.4 d1, mac_hi 	; reference to GOT table entry which
 				; contains the relocation information.
 
 	move.4 a0, 4(a0) ; switch to GOT for _dl_linux_resolve
