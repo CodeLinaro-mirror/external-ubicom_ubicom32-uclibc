@@ -35,7 +35,6 @@ typedef struct setjmp_save_struct {
 	unsigned long  d11;		/* D11 */
 	unsigned long  d12;		/* D12 */
 	unsigned long  d13;		/* D13 */
-	unsigned long  a0;		/* A0  */
 	unsigned long  a1;		/* A1  */
 	unsigned long  a2;		/* A2  */
 	unsigned long  a5;		/* A5 return address. */

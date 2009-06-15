@@ -8,7 +8,6 @@ _setjmp:
 	move.4	(a3)4++, d11
 	move.4	(a3)4++, d12
 	move.4	(a3)4++, d13
-	move.4  (a3)4++, a0	; GOT
 	move.4  (a3)4++, a1
 	move.4  (a3)4++, a2
 	move.4  (a3)4++, a5
@@ -31,7 +30,6 @@ __sigsetjmp:
 	move.4	(a3)4++, d11
 	move.4	(a3)4++, d12
 	move.4	(a3)4++, d13
-	move.4  (a3)4++, a0	; GOT
 	move.4  (a3)4++, a1
 	move.4  (a3)4++, a2
 	move.4  (a3)4++, a5
@@ -55,7 +53,6 @@ __longjmp:
 	move.4  d11, (a3)4++
 	move.4  d12, (a3)4++
 	move.4  d13, (a3)4++
-	move.4  a0 , (a3)4++	; GOT
 	move.4  a1 , (a3)4++
 	move.4  a2 , (a3)4++
 	move.4  a5 , (a3)4++
