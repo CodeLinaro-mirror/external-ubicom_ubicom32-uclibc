@@ -100,9 +100,10 @@ extern void __illegally_sized_syscall_arg6 (void);
 		  "+r" (d4), "+r" (d5),  "+r" (d8) :			\
 		: "cc", "memory",					\
 		  "acc0_lo", "acc0_hi", "acc1_lo", "acc1_hi",		\
-		  "source3", "a3", "a4", "a5",				\
-		  "d15", "d14", "d13", "d12", "d11",			\
-		  "d10", "d9", "d7", "d6");				\
+		  "source3",						\
+		  "a0", "a3", "a4", "a5",				\
+		  "d6", "d7", "d9", "d14", "d15"			\
+	);
 
 #define INLINE_SYSCALL(name, nr, args...)				\
 	({								\
