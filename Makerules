@@ -225,7 +225,11 @@ hcompile.u= @$(disp_hcompile.u); $(cmd_hcompile.u)
 hcompile.o= @$(disp_hcompile.o); $(cmd_hcompile.o)
 
 define do_ar
-	@$(disp_ar) ; $(cmd_ar)
+# It seems in some situations the environment gets way to large, to the point
+# where we cannot call $(AR) any more, running 'export' shows appears that
+# MAKEFILE_LIST is massive and not needed for $(AR) so we just clear it while
+# calling $(AR) as it's not needed.
+	@$(disp_ar) ; MAKEFILE_LIST= $(cmd_ar)
 	@$(do_t_strip)
 endef
 define compile.u
