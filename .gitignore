@@ -6,6 +6,7 @@
 .*
 !.gitignore
 \#*
+*.a
 
 # generated include files/directorys
 include/bits

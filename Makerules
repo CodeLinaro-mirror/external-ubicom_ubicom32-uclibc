@@ -74,6 +74,8 @@ endif
 
 show_objs = $(subst ../,,$@)
 
+ar_list = $(dir $@)\#$(notdir $@).list
+
 pur_disp_compile.c = echo "  "CC $(show_objs)
 pur_disp_compile.i = echo "  "CPP $(show_objs)
 pur_disp_compile.s = echo "  "CC-S $(show_objs)
@@ -126,7 +128,7 @@ ver_disp_hcompile.u= echo $(cmd_hcompile.u)
 ver_disp_hcompile.o= echo $(cmd_hcompile.o)
 ver_disp_strip     = echo $(cmd_strip)
 ver_disp_t_strip   = echo $(cmd_t_strip)
-ver_disp_ar        = echo $(cmd_ar)
+ver_disp_ar        = echo $(cmd_ar); cat $(ar_list)
 ver_disp_ld        =
 ver_disp_ln        =
 ver_disp_mkdir     =
@@ -198,7 +200,7 @@ cmd_compile.mi= $(cmd_compile.m:-c=-E -dD $(EXTRA_CPPFLAGS))
 cmd_compile-m = $(CC) $^ -c -o $@ $(CFLAGS) $(ARCH_CFLAGS) $(CFLAGS-$(suffix $@)) $(CFLAGS-$(notdir $(@D))) $(CFLAGS-$(notdir $@))
 cmd_strip     = $(STRIPTOOL) $(STRIP_FLAGS) $^
 cmd_t_strip   = $(STRIPTOOL) $(STRIP_FLAGS) $@
-cmd_ar        = $(AR) $(ARFLAGS) $@ $^
+cmd_ar        = $(AR) $(ARFLAGS) $@ @$(ar_list)
 
 define do_ln
 	@$(disp_ln)
@@ -224,12 +226,16 @@ do_unifdef= @$(disp_unifdef)   ; $(cmd_unifdef)
 hcompile.u= @$(disp_hcompile.u); $(cmd_hcompile.u)
 hcompile.o= @$(disp_hcompile.o); $(cmd_hcompile.o)
 
-define do_ar
 # It seems in some situations the environment gets way to large, to the point
-# where we cannot call $(AR) any more, running 'export' shows appears that
-# MAKEFILE_LIST is massive and not needed for $(AR) so we just clear it while
-# calling $(AR) as it's not needed.
-	@$(disp_ar) ; MAKEFILE_LIST= $(cmd_ar)
+# where we cannot call $(AR) any more with the o files on the cmd line.
+# Now we push the args to a file called $@.ar_list and use that.
+define do_ar
+	@rm -f $(ar_list)
+	$(foreach file, $^,
+		@echo -n "$(file) " >> $(ar_list)
+	)
+	@$(disp_ar); $(cmd_ar)
+	@rm -f $(ar_list)
 	@$(do_t_strip)
 endef
 define compile.u
