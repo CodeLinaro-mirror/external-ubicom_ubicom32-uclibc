@@ -501,7 +501,10 @@ include_clean:
 		done; \
 	fi
 
+# if .config is missing create it to prevent errors in child make files that
+# need it.
 clean: include_clean
+	touch .config
 	$(Q)$(RM) -r lib include/bits
 	@$(MAKE) -C utils utils_clean
 	+$(MAKE) -s -C test clean
