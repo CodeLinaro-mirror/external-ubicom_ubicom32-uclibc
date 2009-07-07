@@ -76,12 +76,6 @@
 	.type	__uClibc_main,@function;
 	.type	_start,@function
 _start:
-	/*
-	 * For PIC images we are changing the default linker script back to use
-	 * _start, until the transition complete keep start around
-	 */
-	.globl	start
-	.set	start,_start
 
 #if defined(__UBICOM32_FDPIC__) && !defined(L_Scrt1)
 	/* P0 contains a pointer to the program's load map.  */
