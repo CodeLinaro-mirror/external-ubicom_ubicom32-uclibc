@@ -538,17 +538,22 @@ UCLIBC_VERSION := $(MAJOR_VERSION).$(MINOR_VERSION).$(SUBLEVEL)
 romfs:
 	[ -e $(ROMFSDIR)/lib ] || mkdir $(ROMFSDIR)/lib
 	if [ "$(SHARED_TARGET)" ]; then \
-	      $(ROMFSINST) $(SHARED_TARGET) /lib/lib$(LIBID).so; \
+		STRIPTOOL=$(CROSS)strip \
+		$(ROMFSINST) $(SHARED_TARGET) /lib/lib$(LIBID).so; \
 	fi
 ifeq ($(strip $(HAVE_SHARED)),y)
+# always set STRIPTOOL for romfs even if stripping is disabled
+	STRIPTOOL=$(CROSS)strip \
 	set -e; for i in lib/lib*-$(VERSION).so lib/*.so.*; do \
 		if [ -L $$i ]; then \
 			$(ROMFSINST) -s `readlink $$i` /$$i; \
 		else \
-			$(ROMFSINST) -S -p 755 $$i /lib; \
+			STRIPTOOL=$(CROSS)strip \
+			$(ROMFSINST) -v -p 755 $$i /lib; \
 		fi; \
 	done
 	set -e; if [ -x lib/ld-uClibc-$(VERSION).so ] ; then \
+		STRIPTOOL=$(CROSS)strip \
 		$(ROMFSINST) -p 755 lib/ld-uClibc-$(VERSION).so /lib; \
 		$(ROMFSINST) -s \
 		/lib/ld-uClibc-$(VERSION).so \
