@@ -4,9 +4,14 @@
 #include <string.h>
 #include <stdio.h>
 
+/*
+ * This really needs to be determined by available system memory as on
+ * systems without swap the test will fail, assume we have 16MB
+ * available.
+ */
 #define N_PTRS 1000
-#define N_ALLOCS 10000
-#define MAX_SIZE 0x10000
+#define N_ALLOCS 20000
+#define MAX_SIZE 0x4000
 
 #define random_size()	(random()%MAX_SIZE)
 #define random_ptr()	(random()%N_PTRS)
@@ -31,7 +36,12 @@ int test1(void)
 	ptrs = malloc(N_PTRS*sizeof(void *));
 
 	for(i=0; i<N_PTRS; i++){
-		if ((ptrs[i] = malloc(random_size())) == NULL) {
+		size = random_size();
+#if defined(__UCLIBC__) && !defined(__MALLOC_GLIBC_COMPAT__)
+		if (!size) size = 1; /* Avoid allocating zero size, it
+				      * will not work */
+#endif
+		if ((ptrs[i] = malloc(size)) == NULL) {
 			printf("malloc random failed! %i\n", i);
 			++ret;
 		}
@@ -41,9 +51,13 @@ int test1(void)
 		free(ptrs[j]);
 
 		size = random_size();
+#if defined(__UCLIBC__) && !defined(__MALLOC_GLIBC_COMPAT__)
+		if (!size) size = 1; /* Avoid allocating zero size, it
+				      * will not work */
+#endif
 		ptrs[j] = malloc(size);
 		if (!ptrs[j]) {
-			printf("malloc failed! %d\n", i);
+			printf("malloc failed! %d, size %d\n", i, size);
 			++ret;
 		}
 		memset(ptrs[j],0,size);
