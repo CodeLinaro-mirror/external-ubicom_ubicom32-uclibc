@@ -30,7 +30,7 @@ realloc (void *mem, size_t new_size)
   /* Check for special cases, such as realloc(mem, 0) or if they are
      doing something dumb like realloc(mem, -1) */
   if (unlikely(! new_size) ||
-      unlikely(((unsigned long)new_size > (unsigned long)(MALLOC_HEADER_SIZE*-2)))))
+      unlikely(((unsigned long)new_size > (unsigned long)(MALLOC_HEADER_SIZE*-2))))
     {
       free (mem);
       return malloc (new_size);

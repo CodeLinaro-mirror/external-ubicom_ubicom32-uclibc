@@ -11,7 +11,7 @@ _setjmp:
 	movei  	d1, #0 		/* savemask=0, don't save the mask */
 	jmpt.t	 __sigsetjmp	/* ok to jmp because with same file. */
 	.size _setjmp, . - _setjmp
-g
+
 /*
  * setjmp() for Ubicom32
  * 	This just does a tail-call to `__sigsetjmp (env, 1)'.  We cannot
