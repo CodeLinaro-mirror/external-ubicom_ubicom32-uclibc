@@ -32,8 +32,13 @@ static int errors = 0;
 static void
 fixed_test (int size)
 {
-  char *ptrs[N];
   int i;
+  char **ptrs = (char **)calloc(N, sizeof(char *));
+
+  if (!ptrs) {
+    ++errors;
+    return;
+  }
 
   for (i = 0; i < N; ++i)
     {
@@ -57,14 +62,21 @@ fixed_test (int size)
 
   while (i-- > 0)
     free (ptrs[i]);
+
+  free (ptrs);
 }
 
 
 static void
 random_test (void)
 {
-  char *ptrs[N];
   int i;
+  char **ptrs = (char **)calloc(N, sizeof(char *));
+
+  if (!ptrs) {
+    ++errors;
+    return;
+  }
 
   for (i = 0; i < N; ++i)
     {
@@ -91,6 +103,8 @@ random_test (void)
 
   while (i-- > 0)
     free (ptrs[i]);
+
+  free (ptrs);
 }
 
 
