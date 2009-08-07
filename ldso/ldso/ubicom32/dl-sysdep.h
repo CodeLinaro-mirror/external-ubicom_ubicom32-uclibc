@@ -66,8 +66,9 @@ struct funcdesc_value
 };
 
 extern int _dl_linux_resolve(void) __attribute__((__visibility__("hidden")));
-extern struct funcdesc_value volatile *__attribute__((__visibility__("hidden")))
-	_dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry);
+extern struct funcdesc_value volatile *
+	_dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry)
+	__attribute__((__visibility__("hidden")));
 
 /* 4KiB page alignment.  Should perhaps be made dynamic using
    getpagesize(), based on AT_PAGESZ from auxvt?  */

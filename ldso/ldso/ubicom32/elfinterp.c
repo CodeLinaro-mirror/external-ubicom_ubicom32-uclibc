@@ -36,9 +36,17 @@ USA.  */
    Programmers guide: Ansi C and Programming Support Tools", which did
    a more than adequate job of explaining everything required to get this
    working. */
-extern int _dl_ubicom32_resolve_pending(void) __attribute__((__visibility__("hidden")));
 
-struct funcdesc_value volatile *__attribute__((__visibility__("hidden")))
+/*
+ * _dl_ubicom32_resolve_pending is actually a function, it is used to
+ * deal with multiple threads resolving the same function at the same
+ * time.  While a resolution is being done the _dl_linux_resolve ptr in
+ * the plt is replaced with _dl_ubicom32_resolve_pending The chances that
+ * it ever gets called probably 1 in a million.
+ */
+extern int _dl_ubicom32_resolve_pending __attribute__((__visibility__("hidden")));
+
+ __attribute__((__visibility__("hidden"))) struct funcdesc_value volatile *
 _dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry)
 {
 	int reloc_type;
@@ -97,7 +105,7 @@ _dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry)
 				    got_entry);
 	}
 	if (1 || !_dl_debug_nofixups) {
-		got_entry->entry_point = ((unsigned long *)&_dl_ubicom32_resolve_pending)[0];
+		got_entry->entry_point = ((void *)&_dl_ubicom32_resolve_pending);
 		got_entry->got_value = funcval.got_value;
 		got_entry->entry_point = funcval.entry_point;
 	}
@@ -107,7 +115,7 @@ _dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry)
 	 * the update. This has the effect of putting all other requests in a
 	 * holding pattern until the resolution is completed.
 	 */
-	got_entry->entry_point = ((unsigned long *)&_dl_ubicom32_resolve_pending)[0];
+	got_entry->entry_point = ((void*)&_dl_ubicom32_resolve_pending);
 	got_entry->got_value = funcval.got_value;
 	got_entry->entry_point = funcval.entry_point;
 #endif

@@ -31,6 +31,11 @@ Cambridge, MA 02139, USA.  */
 #include <sys/types.h>
 #include <link.h>
 
+extern attribute_hidden void*
+__self_reloc (const struct elf32_fdpic_loadmap *map,
+	      void ***p, void ***e);
+
+
 /* This file is to be compiled into crt object files, to enable
    executables to easily self-relocate.  */
 
@@ -85,7 +90,7 @@ reloc_range_indirect (void ***p, void ***e,
 /* Call __reloc_range_indirect for the given range except for the last
    entry, whose contents are only relocated.  It's expected to hold
    the GOT value.  */
-void* attribute_hidden
+attribute_hidden void*
 __self_reloc (const struct elf32_fdpic_loadmap *map,
 	      void ***p, void ***e)
 {
