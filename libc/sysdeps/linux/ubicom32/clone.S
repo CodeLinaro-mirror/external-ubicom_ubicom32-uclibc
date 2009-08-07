@@ -1,3 +1,11 @@
+/*
+ * libc/sysdeps/linux/ubicom32/clone.S -- 'clone' syscall for linux/ubicom32
+ *
+ * Copyright (C) 2009, Ubicom, Inc.
+ *
+ * Licensed under the LGPL v2.1, see the file COPYING.LIB in this tarball.
+ */
+
 #include <sys/syscall.h>
 
 	.global __syscall_error

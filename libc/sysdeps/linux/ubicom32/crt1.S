@@ -1,4 +1,5 @@
-/* Startup code compliant to the ELF m68k ABI.
+/* Startup code compliant to the default ubicom32 ABI.
+   Copyright (C) 2009, Ubicom, Inc.
    Copyright (C) 1996, 1997, 1998, 2001, 2002 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
@@ -37,15 +38,27 @@
 #include <features.h>
 
 /* This is the canonical entry point, usually the first thing in the text
-   segment.  The SVR4/m68k ABI says that when the entry point runs,
-   most registers' values are unspecified, except for:
+   segment.  The SVR4/ubicom32 FD-PIC ABI says that when the entry point
+   runs, most registers' values are unspecified, except for:
 
-   %a1		Contains a function pointer to be registered with `atexit'.
-		This is how the dynamic linker arranges to have DT_FINI
-		functions called for shared libraries that have been loaded
-		before this code runs.
+   The kernel leaves the main apps args on the stack (positive offsets), and
+   communicates the load maps as follows
 
-   %sp		The stack contains the arguments and environment:
+	d1 is set to the exec_map_addr (struct elf32_fdpic_loadmap *), which is the
+	current state of the mapped application.
+
+	d2 is set to interp_map_addr (struct elf32_fdpic_loadmap *), which is use
+	by ldso to relocate itself (not used when not using ld.so)
+
+	d3 is dynamic_addr which as far as I can tell is the stack pointer.
+
+	a1 is set to zero and will later be initialised to ldso _dl_fini
+	funcdesc if ld.so is involved.  When set, will contains a function
+	pointer to be registered with `atexit'.  This is how the dynamic linker
+	arranges to have DT_FINI functions called for shared libraries that have
+	been loaded before this code runs.
+
+   The stack contains the arguments and environment:
 		0(%sp)			argc
 		4(%sp)			argv[0]
 		...
@@ -54,8 +67,8 @@
 		...
 					NULL
 
-   The uclinux conventions are different.  %a1 is not defined on entry
-   and the stack is laid out as follows:
+   The uclinux FLAT format conventions are different.  d1, d2, d3 and a1 are not
+   defined on entry and the stack is laid out as follows:
 
 		0(%sp)			argc
 		4(%sp)			argv
@@ -78,7 +91,7 @@
 _start:
 
 #if defined(__UBICOM32_FDPIC__) && !defined(L_Scrt1)
-	/* P0 contains a pointer to the program's load map.  */
+	/* d1 contains a pointer to the program's load map.  */
 	call	a3, .Lcall;
 .Lcall:
 	move.4	d0, d1 ; load exec_map_addr
@@ -121,14 +134,15 @@ _start:
 #endif
 
 	/*
-	 * Grab the environment stuff from stack and set up d1, d2 with it.
+	 * Grab argc, argv[] from stack and set up d1, d2 with it.
+	 * Note that for FDPIC the calling convention and stack layout is
+	 * different than flat (see above)
 	 */
-	move.4	d1, (sp)
+	move.4	d1, (sp)	; argc
 #ifdef __UBICOM32_FDPIC__
-	/* For FDPIC the calling convention is different than flat */
-	lea.1	d2, 4(sp)
+	lea.1	d2, 4(sp)	; argv = sp + 4
 #else
-	move.4	d2, 4(sp)
+	move.4	d2, 4(sp)	; argv = *(sp + 4)
 #endif
 
 #ifdef __UCLIBC_CTOR_DTOR__

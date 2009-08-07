@@ -1,7 +1,7 @@
 /* vi: set sw=4 ts=4: */
 /* syscall for ubicom32/uClibc
  *
- * Copyright (C) 2008 by Ubicom Inc.
+ * Copyright (C) 2008-2009 by Ubicom Inc.
  * Copyright (C) 2002 by Erik Andersen <andersen@uclibc.org>
  *
  * This program is free software; you can redistribute it and/or modify it

@@ -1,4 +1,12 @@
 /*
+ * libc/sysdeps/linux/ubicom32/setjmp.S -- setjmp/sigsetjmp/longjmp for linux/ubicom32
+ *
+ * Copyright (C) 2009, Ubicom, Inc.
+ *
+ * Licensed under the LGPL v2.1, see the file COPYING.LIB in this tarball.
+ */
+
+/*
  * _setjmp() for Ubicom32
  *	This just does a tail-call to `__sigsetjmp (ARG, 0)'.  We cannot
  *	do it in C because it must be a tail-call, so frame-unwinding in
