@@ -24,5 +24,4 @@ CSRC := \
 SSRC := \
 	clone.S setjmp.S vfork.S
 
-ARCH_CFLAGS := $(CPU_CFLAGS-y)
 include $(top_srcdir)libc/sysdeps/linux/Makefile.commonarch
