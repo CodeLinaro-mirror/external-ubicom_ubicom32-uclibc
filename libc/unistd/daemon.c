@@ -67,8 +67,10 @@ static inline pid_t _fork_parent(void)
 {
 	register unsigned long ret = INTERNAL_SYSCALL(clone, wtf, 2, CLONE_VM, 0);
 	if (ret != -1 && ret != 0)
-		/* parent needs to die now w/out touching stack */
-		INTERNAL_SYSCALL(exit, wtf, 0);
+		/* parent needs to die now w/out touching stack and returning
+		 * exit code 0
+		 */
+		INTERNAL_SYSCALL(exit, wtf, 1, 0);
 	return ret;
 }
 static inline pid_t fork_parent(void)
