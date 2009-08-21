@@ -119,6 +119,11 @@
 #define ELFCLASSM	ELFCLASS64
 #endif
 
+#if defined(__ubicom32__)
+#define MATCH_MACHINE(x) (x == EM_UBICOM32)
+#define ELFCLASSM	ELFCLASS32
+#endif
+
 #ifndef MATCH_MACHINE
 # ifdef __linux__
 #  include <asm/elf.h>
