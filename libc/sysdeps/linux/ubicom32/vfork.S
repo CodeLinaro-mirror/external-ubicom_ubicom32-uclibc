@@ -14,8 +14,8 @@
 vfork:
 	move.4	-4(sp)++, a5	; Save return address on the stack.
 	movei	d8, #__NR_vfork
-	moveai	a3, #%hi(0x40400000)
-	calli	a5, 0x10(a3)
+	moveai	a5, #%hi(0x3FFC0000)
+	calli	a5, 0x30(a5)
 
 	/*
 	 * You get here only if the syscall bombed. If things had worked out the

@@ -73,8 +73,8 @@
 	register long int d8 __asm__ ("d8");				\
 	__LOADARGS_##nr (name, args);					\
 	__asm__ __volatile__ (						\
-	"	moveai a5, #%%hi(0x40400000)\n\t"			\
-	"	calli a5, 16(a5)\n\t"					\
+	"	moveai a5, #%%hi(0x3FFC0030)\n\t"			\
+	"	calli a5, 0x30(a5)\n\t"					\
 		: "+r" (d0_retval), "+r" (d1), "+r" (d2), "+r" (d3),	\
 		  "+r" (d4), "+r" (d5),  "+r" (d8) :			\
 		: "cc", "memory",					\
