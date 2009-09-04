@@ -22,72 +22,69 @@
 #include <features.h>
 #include <signal.h>
 /*
- * Location of the users' stored registers relative to R0.
+ * Location of the users' stored registers relative to D0.
  * Usage is as an index into a gregset_t array or as u.u_ar0[XX].
  */
-#define REG_PSR (0)
-#define REG_PC  (1)
-#define REG_SPARE   (2)
-#define REG_WVALID  (3)
-#define REG_G1  (4)
-#define REG_G2  (5)
-#define REG_G3  (6)
-#define REG_G4  (7)
-#define REG_G5  (8)
-#define REG_G6  (9)
-#define REG_G7  (10)
-#define REG_O0  (11)
-#define REG_O1  (12)
-#define REG_O2  (13)
-#define REG_O3  (14)
-#define REG_O4  (15)
-#define REG_O5  (16)
-#define REG_O6  (17)
-#define REG_O7  (18)
-#define REG_GLOBALS (19)
+#define REG_D0           0
+#define REG_D1           1
+#define REG_D2           2
+#define REG_D3           3
+#define REG_D4           4
+#define REG_D5           5
+#define REG_D6           6
+#define REG_D7           7
+#define REG_D8           8
+#define REG_D9           9
+#define REG_D10          10
+#define REG_D11          11
+#define REG_D12          12
+#define REG_D13          13
+#define REG_D14          14
+#define REG_D15          15
+#define REG_A0           16
+#define REG_A1           17
+#define REG_A2           18
+#define REG_A3           19
+#define REG_A4           20
+#define REG_A5           21
+#define REG_A6           22
+#define REG_A7           23
+#define REG_SP           REG_A7
+#define REG_ACC0HI       24
+#define REG_ACC0LO       25
+#define REG_MAC_RC16     26
+#define REG_ACC1HI       27
+#define REG_ACC1LO       28
+#define REG_SOURCE3      29
+#define REG_INST_CNT     30
+#define REG_CSR          31
+#define REG_DUMMY_UNUSED 32
+#define REG_INT_MASK0    33
+#define REG_INT_MASK1    34
+#define REG_TRAP_CAUSE   35
+#define REG_PC           36
+#define REG_ORIGINAL_D0  37
+#define REG_FRAME_TYPE   38
+#define REG_PREVIOUS_PC  39 /* only usefull for debug */
+#define REG_NESTING_LEVEL 40
+#define REG_THREAD_TYPE  41
 
 /*
  * A gregset_t is defined as an array type for compatibility with the reference
  * source. This is important due to differences in the way the C language
  * treats arrays and structures as parameters.
  *
- * Note that NGREG is really (sizeof (struct regs) / sizeof (greg_t)),
- * but that the ABI defines it absolutely to be 21 (resp. 19).
+ * Note that NGREG is really (sizeof (struct pt_regs) / sizeof (greg_t))
  */
 
-#define NGREG   20
+#define NGREG   42
 typedef int greg_t;
 
 typedef greg_t  gregset_t[NGREG];
 
-/*
- * The following structures define how a register window can appear on the
- * stack. This structure is available (when required) through the `gwins'
- * field of an mcontext (nested within ucontext). NIOS_MAXWINDOW is the
- * maximum number of outstanding register windows defined in the NIOS
- * architecture (*not* implementation).
- */
-#define NIOS_MAXREGWINDOW	31	/* max windows in NIOS arch. */
-struct  rwindow
-  {
-    greg_t rw_local[8];			/* locals */
-    greg_t rw_in[8];			/* ins */
-  };
-
-#define rw_fp   rw_in[6]		/* frame pointer */
-#define rw_rtn  rw_in[7]		/* return address */
-
-typedef struct gwindows
-  {
-    int            wbcnt;
-    int           *spbuf[NIOS_MAXREGWINDOW];
-    struct rwindow wbuf[NIOS_MAXREGWINDOW];
-  } gwindows_t;
-
 typedef struct
   {
     gregset_t   gregs;		/* general register set */
-    gwindows_t  *gwins;		/* POSSIBLE pointer to register windows */
   } mcontext_t;
 
 
@@ -96,9 +93,9 @@ typedef struct ucontext
   {
     unsigned long   uc_flags;
     struct ucontext *uc_link;
-    __sigset_t	    uc_sigmask;
     stack_t         uc_stack;
     mcontext_t      uc_mcontext;
+    __sigset_t	    uc_sigmask;
   } ucontext_t;
 
 #endif /* sys/ucontext.h */
