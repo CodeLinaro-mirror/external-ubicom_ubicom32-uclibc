@@ -64,6 +64,7 @@
  * The result from the syscall will be stored in d0_retval.
  */
 #define __INTERNAL_SYSCALL_BODY_NCS(name, nr, args...)			\
+	long int d0_copy;						\
 	register long int d0_retval __asm__ ("d0");			\
 	register long int d1 __asm__ ("d1");				\
 	register long int d2 __asm__ ("d2");				\
@@ -94,7 +95,8 @@
 	({								\
 		__INTERNAL_SYSCALL_BODY_NCS(name, nr, args);		\
 		if (unlikely((unsigned long)(d0_retval) >= (unsigned long)(-125))) { \
-			__set_errno (-d0_retval);			\
+			d0_copy = d0_retval;				\
+			__set_errno (-d0_copy);				\
 			d0_retval = -1L;				\
 		}							\
 		d0_retval;						\
