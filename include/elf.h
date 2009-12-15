@@ -3081,10 +3081,9 @@ typedef Elf32_Addr Elf32_Conflict;
 #define R_UBICOM32_GNU_VTENTRY		201
 
 /* Ubicom32 Flags. */
-#define EF_UBICOM32_V3         	0x00000001      /* -fmarch=ubicom32v3 */
-#define EF_UBICOM32_V4         	0x00000002      /* -fmarch=ubicom32v4 */
+#define EF_UBICOM32_VMASK	0x0000ffff	/* version mask */
 #define EF_UBICOM32_PIC		0x80000000      /* -fpic */
-#define EF_UBICOM32_FDPIC      	0x40000000      /* -mfdpic */
+#define EF_UBICOM32_FDPIC	0x40000000      /* -mfdpic */
 
 __END_DECLS
 
