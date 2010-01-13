@@ -35,6 +35,9 @@ config CONFIG_UC_UBICOM32_V3
 
 config CONFIG_UC_UBICOM32_V4
 	bool "ISA v4"
+
+config CONFIG_UC_UBICOM32_V5
+	bool "ISA v5"
 endchoice
 
 config ARCH_CFLAGS
