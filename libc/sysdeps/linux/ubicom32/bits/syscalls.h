@@ -90,6 +90,7 @@
 
 #if defined(CONFIG_UC_UBICOM32_V5)
 #define __INTERNAL_SYSCALL_BODY_NCS(name, nr, args...)			\
+	long int d0_copy;						\
 	register long int d0_retval __asm__ ("d0");			\
 	register long int d1 __asm__ ("d1");				\
 	register long int d2 __asm__ ("d2");				\
