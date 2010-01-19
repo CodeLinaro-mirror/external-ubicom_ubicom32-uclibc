@@ -33,8 +33,7 @@ clone:
 
 	/* Do Clone syscall */
 	movei	d8, #__NR_clone
-	moveai	a5, #%hi(0x3FFC0000)
-	calli	a5, 0x30(a5)
+	__syscall
 
 	/* Clone Complete */
 	cmpi	d0, #0		/* Test if d0 is less than zero. If it is we
@@ -73,8 +72,7 @@ clone:
 	calli	a5, 0(a1)
 #endif
 	movei	d8, #__NR_exit
-	moveai	a5, #%hi(0x3FFC0000)
-	calli	a5, 0x30(a5)
+	__syscall
 
 	.size clone, . - clone
 	.global __GI_clone

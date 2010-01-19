@@ -11,9 +11,27 @@
 #undef __NR_iopl
 #undef __NR_vm86
 
-#ifndef __ASSEMBLER__
-
 #include <config/autoconf.h>
+
+#if defined(__ASSEMBLER__)
+/*
+ * Define assembly macros to hide syscall call differences
+ */
+#if defined(CONFIG_UC_UBICOM32_V3) || defined(CONFIG_UC_UBICOM32_V4)
+.macro __syscall
+	moveai a5, #%%hi(0x3FFC0030)
+	calli a5, 0x30(a5)
+.endm
+#endif
+
+#if defined(CONFIG_UC_UBICOM32_V5)
+.macro __syscall
+	syscall a5
+.endm
+#endif
+
+#else // C code
+
 #include <errno.h>
 
 /* Ubicom32 Linux takes system call arguments in registers:
