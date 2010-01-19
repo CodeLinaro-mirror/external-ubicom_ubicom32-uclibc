@@ -413,14 +413,13 @@ endif
 
 ifeq ($(TARGET_ARCH),ubicom32)
 	OPTIMIZATION+=-fstrict-aliasing
-	CPU_CFLAGS-$(CONFIG_UBICOM32_V3)+=-march=ubicom32v3
-	CPU_CFLAGS-$(CONFIG_UBICOM32_V4)+=-march=ubicom32v4
-	CPU_CFLAGS-$(CONFIG_UBICOM32_V5)+=-march=ubicom32v5
+	CPU_CFLAGS-$(CONFIG_UC_UBICOM32_V3)	+= -march=ubicom32v3
+	CPU_CFLAGS-$(CONFIG_UC_UBICOM32_V4)	+= -march=ubicom32v4
+	CPU_CFLAGS-$(CONFIG_UC_UBICOM32_V5)	+= -march=ubicom32v5
 ifeq ($(UCLIBC_FORMAT_FDPIC_ELF),y)
-	CPU_CFLAGS-y:=-mfdpic
-	CPU_LDFLAGS-y += -Wl,-melf32ubicom32fdpic
+	CPU_CFLAGS-y	+= -mfdpic
+	CPU_LDFLAGS-y	+= -Wl,-melf32ubicom32fdpic
 endif
-
 endif
 
 ifeq ($(TARGET_ARCH),v850)
