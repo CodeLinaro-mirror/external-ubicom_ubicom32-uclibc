@@ -19,7 +19,7 @@
  */
 #if defined(CONFIG_UC_UBICOM32_V3) || defined(CONFIG_UC_UBICOM32_V4)
 .macro __syscall
-	moveai a5, #%%hi(0x3FFC0030)
+	moveai a5, #%hi(0x3FFC0030)
 	calli a5, 0x30(a5)
 .endm
 #endif
