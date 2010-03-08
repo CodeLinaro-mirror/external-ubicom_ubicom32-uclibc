@@ -17,17 +17,17 @@
 /*
  * Define assembly macros to hide syscall call differences
  */
-#if defined(CONFIG_UC_UBICOM32_V3) || defined(CONFIG_UC_UBICOM32_V4)
+#if (UBICOM32_ARCH_VERSION >= 3) && (UBICOM32_ARCH_VERSION <= 4)
 .macro __syscall
 	moveai a5, #%hi(0x3FFC0030)
 	calli a5, 0x30(a5)
 .endm
-#endif
-
-#if defined(CONFIG_UC_UBICOM32_V5)
+#elif (UBICOM32_ARCH_VERSION == 5)
 .macro __syscall
 	syscall a5
 .endm
+#else
+#error "UInknown Ubicom32 processor"
 #endif
 
 #else // C code
@@ -82,7 +82,7 @@
  *
  * The result from the syscall will be stored in d0_retval.
  */
-#if defined(CONFIG_UC_UBICOM32_V3) || defined(CONFIG_UC_UBICOM32_V4)
+#if (UBICOM32_ARCH_VERSION >= 3) && (UBICOM32_ARCH_VERSION <= 4)
 #define __INTERNAL_SYSCALL_BODY_NCS(name, nr, args...)			\
 	long int d0_copy;						\
 	register long int d0_retval __asm__ ("d0");			\
@@ -104,9 +104,7 @@
 		  "a0", "a3", "a4", "a5",				\
 		  "d6", "d7", "d9", "d14", "d15"			\
 	);
-#endif
-
-#if defined(CONFIG_UC_UBICOM32_V5)
+#elif (UBICOM32_ARCH_VERSION == 5)
 #define __INTERNAL_SYSCALL_BODY_NCS(name, nr, args...)			\
 	long int d0_copy;						\
 	register long int d0_retval __asm__ ("d0");			\
@@ -127,6 +125,8 @@
 		  "a0", "a3", "a4", "a5",				\
 		  "d6", "d7", "d9", "d14", "d15"			\
 	);
+#else
+#error "Unknown Ubicom32 Processor"
 #endif
 
 #define INTERNAL_SYSCALL_NCS(name, err, nr, args...)			\
