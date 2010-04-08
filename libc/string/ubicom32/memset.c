@@ -25,34 +25,32 @@ void *memset (void *s, int c, size_t n)
 {
 	void *s_ret = s;
 	void *aligned_start;
+
 	if (likely(n > 6)) {
 		size_t m;
 		n -= (4 - (addr_t)s) & 0x03;
 		m = n >> 2;
 		__asm__ volatile (
-		"	call		%4, 99f			\n\t"	// load %4 with address of 99
-		"99:	movei		d15, #%%lo(1f-99b)	\n\t"	// load d15 with offset to 1 from 99
-		"	add.4		%4, %4, d15		\n\t"	// add difference
-
 		"	sub.4		d15, #0, %2		\n\t"	// set up for jump table
 		"	and.4		d15, #(32-1), d15	\n\t"	// d15 = (-m) & (32 - 1)
 		"	shmrg.1		%1, %1, %1		\n\t"
 		"	shmrg.2		%1, %1, %1		\n\t"	// %1 = (c<<24)|(c<<16)|(c<<8)|c
-		"	lea.4		%4, (%4,d15)		\n\t"
+		"	call		%4, .+4			\n\t"
+		"	lea.4		%4, (%4,d15)		\n\t"	// 18 inst from here to 1f
 
 		"	bfextu		d15, %0, #2		\n\t"	// d15 = (s & 3)
 		"	jmpne.w.f	100f			\n\t"
-		"	calli		%4, 0(%4)		\n\t"	// 4-byte alignment
+		"	calli		%4, 4*18(%4)		\n\t"	// 4-byte alignment
 
 		"100:	cmpi		d15, #2			\n\t"
 		"	jmpne.s.f	101f			\n\t"
 		"	move.2		(%0)2++, %1		\n\t"
-		"	calli		%4, 0(%4)		\n\t"	// 2-byte alignment
+		"	calli		%4, 4*18(%4)		\n\t"	// 2-byte alignment
 
 		"101:	move.1		(%0)1++, %1		\n\t"
 		"	jmpgt.s.f	102f			\n\t"	// 3-byte alignment
 		"	move.2		(%0)2++, %1		\n\t"	// 1-byte alignment
-		"102:	calli		%4, 0(%4)		\n\t"
+		"102:	calli		%4, 4*18(%4)		\n\t"
 
 		"200:	cmpi		%3, #2			\n\t"
 		"	jmplt.s.f	201f			\n\t"
@@ -73,7 +71,7 @@ void *memset (void *s, int c, size_t n)
 		"	and.4		%3, #3, %3		\n\t"	// test bit 1 of n
 		"	jmpne.w.f	200b			\n\t"
 		"2:						\n\t"
-			: "+a"(s), "+d"(c), "+d"(m), "+d"(n), "=a"(aligned_start)
+			: "+a" (s), "+d" (c), "+d" (m), "+d" (n), "=a" (aligned_start)
 			:
 			: "d15", "memory", "cc"
 		);
@@ -82,22 +80,19 @@ void *memset (void *s, int c, size_t n)
 	}
 
 	__asm__ volatile (
-	"	call		%3, 99f			\n\t"	// load %3 with address of 99
-	"99:	movei		d15, #%%lo(1f-99b)	\n\t"	// load d15 with offset to 1 from 99
-	"	add.4		%3, %3, d15		\n\t"	// add difference
-
 	"	sub.4		d15, #0, %2		\n\t"
 	"	jmpeq.w.f	2f			\n\t"
 	"	and.4		d15, #(8-1), d15	\n\t"	// d15 = (-%2) & (16 - 1)
-	"	lea.4		%3, (%3,d15)		\n\t"
-	"	calli		%3, 0(%3)		\n\t"
+	"	call		%3, .+4			\n\t"
+	"	lea.4		%3, (%3,d15)		\n\t"	// 2 inst from here to 1f
+	"	calli		%3, 8(%3)		\n\t"
 
 	"1:	.rept		8			\n\t"
 	"	move.1		(%0)1++, %1		\n\t"
 	"	.endr					\n\t"
 	"2:						\n\t"
 
-		: "+a"(s), "+d"(c), "+d"(n), "=a"(aligned_start)
+		: "+a" (s), "+d" (c), "+d" (n), "=a"(aligned_start)
 		:
 		: "d15", "memory", "cc"
 	);
