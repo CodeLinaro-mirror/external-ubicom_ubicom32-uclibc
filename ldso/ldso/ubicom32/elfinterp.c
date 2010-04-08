@@ -85,7 +85,7 @@ _dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry)
 	if (!new_addr) {
 		new_addr = _dl_lookup_hash(symname, NULL, NULL, 0, &new_tpnt);
 		if (!new_addr) {
-			_dl_dprintf(2, "%s: can't resolve symbol '%s'\n",
+			_dl_dprintf(2, "_dl_linux_resolver: %s: can't resolve symbol '%s'\n",
 				    _dl_progname, symname);
 			_dl_exit(1);
 		}
@@ -213,8 +213,8 @@ _dl_do_reloc (struct elf_resolve *tpnt,struct dyn_elf *scope,
 		 */
 
 		if (!symbol_addr && ELF_ST_BIND(symtab[symtab_index].st_info) != STB_WEAK) {
-			_dl_dprintf (2, "%s: can't resolve symbol '%s'\n",
-				     _dl_progname, strtab + symtab[symtab_index].st_name);
+			_dl_dprintf (2, "_dl_do_reloc: %s: can't resolve symbol '%s'\n",
+				     _dl_progname, symname);
 			_dl_exit (1);
 		}
 	}
