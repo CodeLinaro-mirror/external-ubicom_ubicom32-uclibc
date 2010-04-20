@@ -46,4 +46,5 @@ config CONFIG_UC_UBICOM32_V4
 config CONFIG_UC_UBICOM32_V5
 	bool "ISA v5"
 	select ARCH_HAS_MMU
+	select ARCH_USE_MMU if ARCH_HAS_MMU
 endchoice
