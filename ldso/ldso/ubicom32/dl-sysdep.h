@@ -93,9 +93,10 @@ do {									\
 	"	move.4	%0, (%3, %0)			\n\t"		\
 	"	sub.4	%1, a3, %0;			\n\t"		\
 	"	add.4	%1, %1, %2;			\n\t"		\
-	: "=&d" (__scratch), "=&d" (__p)				\
-	: "d" (__s), "a" (dl_boot_got_pointer)				\
-	: "a3", "a4", "d15");						\
+		: "=&d" (__scratch), "=&d" (__p)				\
+		: "d" (__s), "a" (dl_boot_got_pointer)				\
+		: "a3", "cc"
+	);						\
 	SEND_STDERR (__p);						\
 	{	int __t;						\
 		for (__t = 0; __t < 0x100000; __t++) __asm__ __volatile__ (""); } \
