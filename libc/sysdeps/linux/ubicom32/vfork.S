@@ -14,18 +14,18 @@
 vfork:
 	move.4	-4(sp)++, a5	; Save return address on the stack.
 	movei	d8, #__NR_vfork
-	moveai	a5, #%hi(0x3FFC0000)
-	calli	a5, 0x30(a5)
+	__syscall
 
 	/*
 	 * You get here only if the syscall bombed. If things had worked out the
-	 * parent and child would have both returned to the instruction after
-	 * the vfork call.
+	 * parent and child would have both returned to the instruction just after
+	 * the call to this function.  See the implementation in 
+	 * arch/ubicom32/kernel/process.c.
 	 */
 	move.4	a5, (sp)4++	; Pop the return address off the stack.
-	movei	d1, #-125
-	sub.4	#0, d0, d1
-	jmplt.t	1f
+;	movei	d1, #-125
+;	sub.4	#0, d0, d1
+;	jmplt.t	1f
 
 	;; We have an error.
 	sub.4	d0, #0, d0	; d0 = -res. Call __set_errno with that.

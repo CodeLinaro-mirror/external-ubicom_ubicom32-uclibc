@@ -69,6 +69,9 @@ __asm__(
 	 */
 	"	call	a5, .Lcall					\n\t"
 	".Lcall:							\n\t"
+	"	pdec	sp, 256(sp); reserve 64 words for dummy tls block on stack 		\n\t"
+	"	lea.4	12(sp), 256(sp) ; store the argv ptr into the PRENIT slot in tls	\n\t"
+	"	move.4	d14, sp ; Set up tls pointer to point to dummy tls block		\n\t"
 	/*
 	 * Reserve and Push inputs to stack.
 	 * 32 byte  stack layout as follows
@@ -144,7 +147,7 @@ __asm__(
 	"	move.4	d2, 4(sp)	; d2 = interp_map_addr		\n\t"
 	"	move.4	d3, 8(sp)	; d3 = dynamic_addr		\n\t"
 	"	lea.1	d4, 16(sp)	; d4 = &dl_main_funcdesc	\n\t"
-	"	lea.1	d5, 32(sp)	; d5 = original stack ptr (args)\n\t"
+	"	lea.4	d5, 288(sp)	; d5 = original stack ptr (args)\n\t"
 	"	call	a5, _dl_start					\n\t"
 
 	/*
@@ -167,7 +170,7 @@ __asm__(
 	 */
 	"	move.4	a5, 16(sp) ; a5 = dl_main_funcdesc.entry_point	\n\t"
 	"	move.4	a0, 20(sp) ; a0 = dl_main_funcdesc.got_value	\n\t"
-	"	lea.1	sp, 32(sp); restore original stack ptr (args)	\n\t"
+	"	lea.4	sp, 288(sp); restore original stack ptr (args)	\n\t"
 	"	calli	a5, 0(a5)					\n\t"
 	"	bkpt	-1; should never get here			\n\t"
 	"	.size	_start, . - _start				\n\t"

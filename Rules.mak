@@ -416,11 +416,12 @@ ifeq ($(UCLIBC_FORMAT_FDPIC_ELF),y)
 	CPU_CFLAGS-y	:= -mfdpic
 	CPU_LDFLAGS-y	+= -Wl,-melf32ubicom32fdpic
 endif
+	OPTIMIZATION+=-fstrict-aliasing
 # We based the ISA version choice on the ISA selection coming from
 # the kernel, so these are not CONFIG_UC_XXXX.
-	OPTIMIZATION+=-fstrict-aliasing
-	CPU_CFLAGS-$(CONFIG_UBICOM32_V3)	+= -march=ubicom32v3
-	CPU_CFLAGS-$(CONFIG_UBICOM32_V4)	+= -march=ubicom32v4
+	CPU_CFLAGS-$(CONFIG_UBICOM32_V3)	+= -march=ubicom32v3 -DUBICOM32_ARCH_VERSION=3
+	CPU_CFLAGS-$(CONFIG_UBICOM32_V4)	+= -march=ubicom32v4 -DUBICOM32_ARCH_VERSION=4
+	CPU_CFLAGS-$(CONFIG_UBICOM32_V5)	+= -march=ubicom32v5 -DUBICOM32_ARCH_VERSION=5
 endif
 
 ifeq ($(TARGET_ARCH),v850)

@@ -11,7 +11,26 @@
 #undef __NR_iopl
 #undef __NR_vm86
 
-#ifndef __ASSEMBLER__
+#include <config/autoconf.h>
+
+#if defined(__ASSEMBLER__)
+/*
+ * Define assembly macros to hide syscall call differences
+ */
+#if (UBICOM32_ARCH_VERSION >= 3) && (UBICOM32_ARCH_VERSION <= 4)
+.macro __syscall
+	moveai a5, #%hi(0x3FFC0030)
+	calli a5, 0x30(a5)
+.endm
+#elif (UBICOM32_ARCH_VERSION == 5)
+.macro __syscall
+	syscall a5
+.endm
+#else
+#error "UInknown Ubicom32 processor"
+#endif
+
+#else // C code
 
 #include <errno.h>
 
@@ -63,6 +82,7 @@
  *
  * The result from the syscall will be stored in d0_retval.
  */
+#if (UBICOM32_ARCH_VERSION >= 3) && (UBICOM32_ARCH_VERSION <= 4)
 #define __INTERNAL_SYSCALL_BODY_NCS(name, nr, args...)			\
 	long int d0_copy;						\
 	register long int d0_retval __asm__ ("d0");			\
@@ -84,6 +104,30 @@
 		  "a0", "a3", "a4", "a5",				\
 		  "d6", "d7", "d9", "d14", "d15"			\
 	);
+#elif (UBICOM32_ARCH_VERSION == 5)
+#define __INTERNAL_SYSCALL_BODY_NCS(name, nr, args...)			\
+	long int d0_copy;						\
+	register long int d0_retval __asm__ ("d0");			\
+	register long int d1 __asm__ ("d1");				\
+	register long int d2 __asm__ ("d2");				\
+	register long int d3 __asm__ ("d3");				\
+	register long int d4 __asm__ ("d4");				\
+	register long int d5 __asm__ ("d5");				\
+	register long int d8 __asm__ ("d8");				\
+	__LOADARGS_##nr (name, args);					\
+	__asm__ __volatile__ (						\
+	"	syscall a5	\n\t"					\
+		: "+r" (d0_retval), "+r" (d1), "+r" (d2), "+r" (d3),	\
+		  "+r" (d4), "+r" (d5),  "+r" (d8) :			\
+		: "cc", "memory",					\
+		  "acc0_lo", "acc0_hi", "acc1_lo", "acc1_hi",		\
+		  "source3",						\
+		  "a0", "a3", "a4", "a5",				\
+		  "d6", "d7", "d9", "d14", "d15"			\
+	);
+#else
+#error "Unknown Ubicom32 Processor"
+#endif
 
 #define INTERNAL_SYSCALL_NCS(name, err, nr, args...)			\
 	({								\
@@ -91,7 +135,7 @@
 		d0_retval;						\
 	})
 
-#define INLINE_SYSCALL_NCS(name, nr, args...)			\
+#define INLINE_SYSCALL_NCS(name, nr, args...)				\
 	({								\
 		__INTERNAL_SYSCALL_BODY_NCS(name, nr, args);		\
 		if (unlikely((unsigned long)(d0_retval) >= (unsigned long)(-125))) { \

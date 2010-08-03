@@ -70,11 +70,21 @@ extern struct funcdesc_value volatile *
 	_dl_linux_resolver (struct elf_resolve *tpnt, int reloc_entry)
 	__attribute__((__visibility__("hidden")));
 
-/* 4KiB page alignment.  Should perhaps be made dynamic using
-   getpagesize(), based on AT_PAGESZ from auxvt?  */
+/*
+ * TODO: At some point try and make this dynamic based on getpagesize().
+ * For now, we need to set the page size based on the actual kernel page
+ * size that is in use.  This is 4K on (IP3K, IP5K and IP7K) and 16K on
+ * IP8K.
+ */
+#if defined(CONFIG_UC_UBICOM32_V5)
+#define PAGE_ALIGN 0xffffc000
+#define ADDR_ALIGN 0x3fff
+#define OFFS_ALIGN 0x7fffc000
+#else
 #define PAGE_ALIGN 0xfffff000
 #define ADDR_ALIGN 0xfff
 #define OFFS_ALIGN 0x7ffff000
+#endif
 
 struct funcdesc_ht;
 
@@ -93,9 +103,10 @@ do {									\
 	"	move.4	%0, (%3, %0)			\n\t"		\
 	"	sub.4	%1, a3, %0;			\n\t"		\
 	"	add.4	%1, %1, %2;			\n\t"		\
-	: "=&d" (__scratch), "=&d" (__p)				\
-	: "d" (__s), "a" (dl_boot_got_pointer)				\
-	: "a3", "a4", "d15");						\
+		: "=&d" (__scratch), "=&d" (__p)			\
+		: "d" (__s), "a" (dl_boot_got_pointer)			\
+		: "a3", "cc"						\
+	);								\
 	SEND_STDERR (__p);						\
 	{	int __t;						\
 		for (__t = 0; __t < 0x100000; __t++) __asm__ __volatile__ (""); } \
