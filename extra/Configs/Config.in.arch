@@ -7,15 +7,14 @@
 #
 # Binary format
 #
-if !ARCH_USE_MMU
 choice
 	prompt "Target File Format"
+config UCLIBC_FORMAT_FDPIC_ELF
+	bool "FDPIC ELF"
+	default y
 config UCLIBC_FORMAT_ELF
 	bool "ELF"
 	depends on ARCH_USE_MMU
-config UCLIBC_FORMAT_FDPIC_ELF
-	bool "FDPIC ELF"
-	depends on !ARCH_USE_MMU
 config UCLIBC_FORMAT_FLAT
 	bool "STATIC FLAT"
 	depends on !ARCH_USE_MMU
@@ -32,10 +31,6 @@ config UCLIBC_FORMAT_SHARED_FLAT
 	  Pick this one if you are using uClinux and wish to build
 	  uClibc as a flat-format shared library.
 endchoice
-endif
-if ARCH_USE_MMU
-comment "Using ELF file format"
-endif
 
 config UCLIBC_SHARED_FLAT_ID
 	int "Shared library ID"
@@ -95,7 +90,7 @@ endif
 config ARCH_HAS_MMU
 	bool "Target CPU has a memory management unit (MMU)"
 	depends on !ARCH_HAS_NO_MMU
-	default y
+	default n
 	help
 	  If your target CPU does not have a memory management unit (MMU), 
 	  then answer N here.  Normally, Linux runs on systems with an MMU.  
