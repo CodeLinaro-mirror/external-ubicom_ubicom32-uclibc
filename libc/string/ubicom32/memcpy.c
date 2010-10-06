@@ -37,6 +37,7 @@ void *memcpy (void *dest, const void *src, size_t n)
 		__asm__ volatile (
 		"	sub.4		d15, #0, %2		\n\t"	// set up for jump table
 		"	and.4		d15, #(32-1), d15	\n\t"	// d15 = (-m) & (32 - 1)
+		"	lsl.4		d15, d15, #1		\n\t"	// We need 2 instructions per word
 		"	call		%4, .+4			\n\t"
 		"	lea.4		%4, (%4,d15)		\n\t"	// 18 inst from here to 1f
 
@@ -63,9 +64,11 @@ void *memcpy (void *dest, const void *src, size_t n)
 
 		"1:	.rept		25			\n\t"
 		"	movea		(%0)4++, (%1)4++	\n\t"
+		"	nop					\n\t"	// nop to avoid overfilling the write buffer!
 		"	.endr					\n\t"
 		"	.rept		7			\n\t"
 		"	move.4		(%0)4++, (%1)4++	\n\t"
+		"	nop					\n\t"	// nop to avoid overfilling the write buffer!
 		"	.endr					\n\t"
 		"	add.4		%2, #-32, %2		\n\t"
 		"	jmpgt.w.f	1b			\n\t"
@@ -88,6 +91,7 @@ void *memcpy (void *dest, const void *src, size_t n)
 		__asm__ volatile (
 		"	sub.4		d15, #0, %2		\n\t"	// set up for jump table
 		"	and.4		d15, #(32-1), d15	\n\t"	// d15 = (-m) & (32 - 1)
+		"	lsl.4		d15, d15, #1		\n\t"	// We need 2 instructions per word
 		"	call		%4, .+4			\n\t"
 		"	lea.4		%4, (%4,d15)		\n\t"	// 8 inst from here to 1f
 
@@ -103,6 +107,7 @@ void *memcpy (void *dest, const void *src, size_t n)
 
 		"1:	.rept		32			\n\t"
 		"	move.2		(%0)2++, (%1)2++	\n\t"
+		"	nop					\n\t"	// nop to avoid overfilling the write buffer!
 		"	.endr					\n\t"
 		"	add.4		%2, #-32, %2		\n\t"
 		"	jmpgt.w.f	1b			\n\t"
@@ -123,12 +128,14 @@ void *memcpy (void *dest, const void *src, size_t n)
 	"	sub.4		d15, #0, %2		\n\t"
 	"	jmpeq.w.f	2f			\n\t"
 	"	and.4		d15, #(16-1), d15	\n\t"	// d15 = (-n) & (16 - 1)
+	"	lsl.4		d15, d15, #1		\n\t"	// We need 2 instructions per word
 	"	call		%3, .+4			\n\t"
 	"	lea.4		%3, (%3,d15)		\n\t"	// 2 inst from here to 1f
 	"	calli		%3, 8(%3)		\n\t"
 
 	"1:	.rept		16			\n\t"
 	"	move.1		(%0)1++, (%1)1++	\n\t"
+	"	nop					\n\t"	// nop to avoid overfilling the write buffer!
 	"	.endr					\n\t"
 	"	add.4		%2, #-16, %2		\n\t"
 	"	jmpgt.w.f	1b			\n\t"
@@ -141,4 +148,5 @@ void *memcpy (void *dest, const void *src, size_t n)
 
 	return dest_ret;
 }
-libc_hidden_def(memcpy)
+libc_hidden_weak(memcpy)
+
