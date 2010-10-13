@@ -99,4 +99,5 @@ void *memset (void *s, int c, size_t n)
 
 	return s_ret;
 }
-libc_hidden_def(memset)
+libc_hidden_weak(memset)
+
