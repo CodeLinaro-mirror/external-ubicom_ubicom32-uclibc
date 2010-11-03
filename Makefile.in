@@ -508,7 +508,7 @@ clean: include_clean
 	$(Q)$(RM) -r lib include/bits
 	@$(MAKE) -C utils utils_clean
 	+$(MAKE) -s -C test clean
-	@$(RM) include/linux include/asm*
+	@$(RM) -r include/linux include/asm*
 	$(Q)$(RM) $(top_builddir)extra/scripts/unifdef
 	$(Q)$(RM) -r $(LOCAL_INSTALL_PATH)
 
